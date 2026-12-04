@@ -14,3 +14,12 @@ e2e/playwright-report/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local agent rules & planning docs
+AGENTS.md
+BACKEND_RULES.md
+FRONTEND_RULES.md
+CONSTRAINTS.md
+SPEC.md
+tasks/
+docs/
