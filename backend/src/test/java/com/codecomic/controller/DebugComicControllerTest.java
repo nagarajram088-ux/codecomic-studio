@@ -158,4 +158,26 @@ class DebugComicControllerTest {
             .andExpect(status().isMethodNotAllowed())
             .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
     }
+
+    @Test
+    void offlineGenericAndKotlinSnippetsRenderSelectedMovieUniverseManga() throws Exception {
+        mockMvc.perform(post("/api/v1/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "code": "fun strike(hp: Int) {\\n  if (hp = 0) {\\n    println(10 / 0)\\n  }\\n}",
+                      "codeLanguage": "kotlin",
+                      "spokenLanguage": "en",
+                      "storyFormat": "movie_comic",
+                      "favoriteGenre": "shonen_battle",
+                      "storyUniverse": "kgf",
+                      "generateAiArt": false
+                    }
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.detectedLanguage").value("kotlin"))
+            .andExpect(jsonPath("$.storyUniverse").value("kgf"))
+            .andExpect(jsonPath("$.panels.length()").value(6))
+            .andExpect(jsonPath("$.panels[0].characterName").value(org.hamcrest.Matchers.containsString("Rocky Bhai")));
+    }
 }

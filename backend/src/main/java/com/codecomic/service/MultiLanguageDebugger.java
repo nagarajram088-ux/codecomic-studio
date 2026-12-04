@@ -181,7 +181,8 @@ public class MultiLanguageDebugger {
                 inLineComment = true;
                 continue;
             }
-            if (c == '#' && "python".equals(language)) {
+            if (c == '#' && ("python".equals(language) || "ruby".equals(language) || "php".equals(language)
+                || ("generic".equals(language) && !code.startsWith("#include", i) && !code.startsWith("#define", i)))) {
                 inLineComment = true;
                 continue;
             }
@@ -669,23 +670,43 @@ public class MultiLanguageDebugger {
 
     private void analyzeGeneric(String[] lines, List<CodeDiagnostic> diagnostics) {
         for (int i = 0; i < lines.length; i++) {
-            String trimmed = stripStringLiterals(lines[i].trim());
-            if (trimmed.matches(".*<=\\s*length(?!\\s*-\\s*1).*")) {
+            int ln = i + 1;
+            String rawTrim = lines[i].trim();
+            if (rawTrim.isEmpty()) continue;
+            String stripped = stripLineComment(lines[i], "//");
+            stripped = stripLineComment(stripped, "#");
+            String trimmed = stripStringLiterals(stripped.trim());
+            if (trimmed.matches("(?i).*<=\\s*(?:[A-Za-z_$][A-Za-z0-9_$]*\\.)?(?:length|size|count)(?:\\(\\s*\\))?(?!\\s*-\\s*1).*")
+                || trimmed.matches("(?i).*<=\\s*count\\s*\\([^)]+\\)(?!\\s*-\\s*1).*")) {
                 diagnostics.add(new CodeDiagnostic(
-                    i + 1, 1, "IndexOutOfBoundsRisk", "RUNTIME_RISK",
+                    ln, 1, "IndexOutOfBoundsRisk", "RUNTIME_RISK",
                     "Off-by-One Boundary Condition",
-                    "Loop condition uses `<= length`, which typically overflows 0-indexed collections.",
+                    "Loop condition uses `<=` against collection length/size/count, which overflows 0-indexed collections.",
                     "Replace `<=` with `<`.",
-                    lines[i].trim()
+                    rawTrim
+                ));
+            }
+            String cond = extractBalancedCondition(trimmed);
+            if (cond != null && ASSIGN_EXACT_ONE_EQUALS.matcher(cond).find()
+                && !trimmed.contains(":=") && !trimmed.contains("=>")) {
+                diagnostics.add(new CodeDiagnostic(
+                    ln, 1, "AssignmentInConditionBug", "LOGIC_BUG",
+                    "Possible Assignment (=) Inside Condition",
+                    "Single '=' inside an if/while condition may overwrite a variable instead of comparing values.",
+                    "Use '==' (or '===') for equality comparison.",
+                    rawTrim
                 ));
             }
         }
     }
 
     private void checkDivisionByZero(String[] lines, String language, List<CodeDiagnostic> diagnostics) {
-        String marker = "python".equals(language) ? "#" : ("sql".equals(language) ? "--" : "//");
+        String marker = ("python".equals(language) || "ruby".equals(language)) ? "#" : ("sql".equals(language) ? "--" : "//");
         for (int i = 0; i < lines.length; i++) {
             String line = stripLineComment(lines[i], marker);
+            if ("php".equals(language) || "generic".equals(language)) {
+                line = stripLineComment(line, "#");
+            }
             String codeOnly = stripStringLiterals(line);
             if (DIV_ZERO.matcher(codeOnly).find()) {
                 diagnostics.add(new CodeDiagnostic(
@@ -782,7 +803,7 @@ public class MultiLanguageDebugger {
                     } else if ("rust".equals(language)) {
                         lines[idx] = line.replace("..=", "..");
                     } else {
-                        lines[idx] = line.replaceAll("<=(\\s*(?:[A-Za-z_][A-Za-z0-9_]*\\.(?:length|size\\(\\))|len\\([^)]+\\)|n\\b|size\\b|len\\b|sizeof\\([^)]*\\)|length\\b))", "<$1");
+                        lines[idx] = line.replaceAll("<=(\\s*(?:[A-Za-z_$][A-Za-z0-9_$]*\\.(?:length|Length|size\\(\\)|size|count)|len\\([^)]+\\)|count\\([^)]+\\)|n\\b|size\\b|len\\b|sizeof\\([^)]*\\)|length\\b))", "<$1");
                     }
                 }
                 case "AssignmentInConditionBug" -> {

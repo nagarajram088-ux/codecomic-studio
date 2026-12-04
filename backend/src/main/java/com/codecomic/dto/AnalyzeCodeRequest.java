@@ -10,7 +10,7 @@ public record AnalyzeCodeRequest(
     String code,
 
     @Pattern(
-        regexp = "^(?i)(auto|java|python|javascript|typescript|cpp|c\\+\\+|c|go|rust|sql|generic)?$",
+        regexp = "^(?i)([a-z0-9+#._-]{1,24})?$",
         message = "Unsupported codeLanguage value."
     )
     String codeLanguage,

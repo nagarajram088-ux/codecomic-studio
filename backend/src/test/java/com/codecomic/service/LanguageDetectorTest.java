@@ -83,4 +83,14 @@ class LanguageDetectorTest {
     void respectsExplicitLanguageOverride() {
         assertThat(detector.detect("x = 1", "python")).isEqualTo("python");
     }
+
+    @Test
+    void detectsKotlinRubyPhpSwiftCSharpAndFallsBackToGeneric() {
+        assertThat(detector.detect("fun hero(hp: Int) {\n  val ok = true\n  println(ok)\n}", "auto")).isEqualTo("kotlin");
+        assertThat(detector.detect("def strike(power)\n  puts power\nend", "auto")).isEqualTo("ruby");
+        assertThat(detector.detect("<?php\n$hero = 'Raju';\necho $hero;", "auto")).isEqualTo("php");
+        assertThat(detector.detect("import Foundation\nfunc attack(hp: Int) -> Int { return hp }", "auto")).isEqualTo("swift");
+        assertThat(detector.detect("using System;\nConsole.WriteLine(args.Length);", "auto")).isEqualTo("csharp");
+        assertThat(detector.detect("SET x TO 42\nPRINT x", "auto")).isEqualTo("generic");
+    }
 }

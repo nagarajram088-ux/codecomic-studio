@@ -513,14 +513,16 @@ function wireEvents() {
   if (el.selectUniverse) {
     el.selectUniverse.addEventListener('change', () => {
       persistPreferences({ ...appState.prefs, storyUniverse: el.selectUniverse.value });
-      if (appState.currentResult) runAnalyze();
+      if (el.codeInput.value.trim()) {
+        runAnalyze();
+      }
     });
   }
 
   el.formatButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       persistPreferences({ ...appState.prefs, storyFormat: btn.dataset.format });
-      if (appState.currentResult) runAnalyze();
+      if (el.codeInput.value.trim()) runAnalyze();
     });
   });
 
@@ -638,7 +640,7 @@ function wireEvents() {
     });
     closeModal(el.onboardingModal);
     showToast('Studio preferences saved!');
-    if (appState.currentResult) runAnalyze();
+    if (el.codeInput.value.trim()) runAnalyze();
   });
 
   // Gemini Settings Modal

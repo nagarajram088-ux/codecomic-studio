@@ -205,4 +205,52 @@ class MultiLanguageDebuggerTest {
         assertThat(tsRes.detectedLanguage()).isEqualTo("typescript");
         assertThat(tsRes.diagnostics()).extracting("errorType").contains("NullPointerRisk");
     }
+
+    @Test
+    void debugsKotlinRubyPhpAndGenericCodeOfflineWithoutFalsePythonErrors() {
+        String kotlinBug = """
+            fun patrol(items: List<String>) {
+                // Comment with if (fake = 1) should be ignored
+                if (power = 100) {
+                    for (i in 0..items.size()) {
+                        if (i <= items.size()) {
+                            println(items[i])
+                        }
+                    }
+                }
+            }
+            """;
+        DebugAnalysisResult ktRes = debugger.analyze(kotlinBug, "kotlin", "en");
+        assertThat(ktRes.detectedLanguage()).isEqualTo("kotlin");
+        assertThat(ktRes.diagnostics()).extracting("errorType")
+            .contains("AssignmentInConditionBug", "IndexOutOfBoundsRisk");
+        assertThat(ktRes.fixedCode()).contains("i < items.size()");
+
+        String rubyCode = """
+            # Comment about division / 0 should be ignored
+            def summon_jutsu(chakra)
+              if (chakra = 0)
+                return 10 / 0
+              end
+            end
+            """;
+        DebugAnalysisResult rbRes = debugger.analyze(rubyCode, "auto", "en");
+        assertThat(rbRes.detectedLanguage()).isEqualTo("ruby");
+        assertThat(rbRes.diagnostics()).extracting("errorType")
+            .contains("AssignmentInConditionBug", "ArithmeticDivisionByZero")
+            .doesNotContain("SyntaxError");
+
+        String phpCode = """
+            <?php
+            function loopItems($arr) {
+              for ($i = 0; $i <= count($arr); $i++) {
+                echo $arr[$i];
+              }
+            }
+            """;
+        DebugAnalysisResult phpRes = debugger.analyze(phpCode, "auto", "en");
+        assertThat(phpRes.detectedLanguage()).isEqualTo("php");
+        assertThat(phpRes.diagnostics()).extracting("errorType")
+            .contains("IndexOutOfBoundsRisk");
+    }
 }

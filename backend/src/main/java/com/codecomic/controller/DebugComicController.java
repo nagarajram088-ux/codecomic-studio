@@ -139,14 +139,16 @@ public class DebugComicController {
         boolean aiArtworkGenerated = false;
 
         if (geminiAiService.isConfigured(requestApiKey)) {
+            ComicStoryboardEngine.UniverseProfile universeProfile = storyboardEngine.profileForUniverse(resolvedUniverse);
             GeminiAiService.AiEnhancement ai = geminiAiService.enhanceDebuggingAndStory(
                 request.code(),
                 base,
                 spokenLang,
                 storyFormat,
                 genre + " / " + resolvedUniverse,
+                universeProfile,
                 requestApiKey,
-                request.shouldGenerateAiArt()
+                false
             );
             if (ai != null) {
                 aiPowered = true;

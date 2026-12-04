@@ -74,35 +74,37 @@ public class ComicStoryboardEngine {
             : profile.catchphrase() + " " + concept.metaphorSetup();
         String p1Sfx = profile.sfx1();
 
-        String p2Title = isStack ? "1. PUSH() — Add to the Top" : "1. " + heroSymbol + " — Enter the Scene";
+        String p2Title = isStack ? "1. PUSH() — Add to the Top" : "1. " + heroSymbol + " in " + profile.worldName();
         String p2Dialogue = isStack
-            ? "New item arrives — pushing straight onto the top of the stack!"
+            ? profile.hero() + ": New item arrives in " + profile.worldName() + " — pushing onto the top!"
             : String.format(localizationService.text(lang, "narrator_setup"), analysis.detectedLanguage().toUpperCase(Locale.ROOT), heroSymbol);
-        String p2Caption = isStack ? "Latest item locks onto top position!" : profile.hero() + " initializes `" + heroSymbol + "` cleanly.";
+        String p2Caption = isStack
+            ? profile.hero() + " locks the latest item at the top!"
+            : profile.hero() + " initializes `" + heroSymbol + "` inside " + profile.worldName() + ".";
 
         String p3Title = isStack
             ? (isClean ? "2. POP() — Remove the Top" : "2. POP() / " + analysis.primaryErrorType() + "!")
             : (isClean ? localizationService.text(lang, "scene_2_clean")
                 : String.format(localizationService.text(lang, "scene_2_bug"), analysis.primaryErrorType()));
         String p3Dialogue = topDiag != null
-            ? topDiag.title() + ": " + topDiag.explanation()
-            : (isStack ? "In battle, we release only the topmost item — never disturbing what sits below!" : concept.explanation());
+            ? profile.villain() + " strikes with " + topDiag.title() + ": " + topDiag.explanation()
+            : (isStack ? profile.hero() + " releases only the topmost item — never disturbing what sits below!" : concept.explanation());
         String p3Caption = isClean
-            ? "Last in comes out first — invariant holds!"
+            ? profile.worldName() + ": Last in comes out first — invariant holds!"
             : "Line " + bugLine + ": " + bugExcerpt;
         String p3Sfx = isStack ? "SHRAK!" : (isClean ? "SHING!" : (isMovie ? "CRASH!" : "ドゴォ!"));
 
         String p4Title = isStack ? "3. PEEK() / TOP() — Just Look" : String.format(localizationService.text(lang, "scene_3"), concept.title());
         String p4Dialogue = isStack
-            ? "Peek without popping! Inspecting `" + heroSymbol + "` leaves the sequence intact."
-            : concept.explanation();
+            ? profile.mentor() + ": Peek without popping! Inspecting `" + heroSymbol + "` leaves the sequence intact."
+            : profile.mentor() + ": " + concept.explanation();
         String p4Caption = concept.metaphorBreakthrough();
         String p4Sfx = isMovie ? "INSPECT!" : ("ja".equals(lang) ? "ピコーン!" : "FLASH!");
 
         String p5Title = isStack ? "4. Overflow & Underflow Guards" : localizationService.text(lang, "scene_4");
         String p5Dialogue = topDiag != null
-            ? topDiag.fixHint()
-            : "Push past capacity causes Overflow; popping an empty frame causes Underflow!";
+            ? profile.closer() + " counters: " + topDiag.fixHint()
+            : profile.closer() + ": Push past capacity causes Overflow; popping an empty frame causes Underflow!";
         String p5Caption = isStack
             ? "Overflow (Full Capacity)  |  Underflow (Empty Frame)"
             : "Hazard: " + analysis.primaryErrorType() + "  |  Safe Guard Applied";
@@ -241,7 +243,7 @@ public class ComicStoryboardEngine {
         );
     }
 
-    private UniverseProfile profileForUniverse(String universe) {
+    public UniverseProfile profileForUniverse(String universe) {
         return switch (universe) {
             case "rrr" -> new UniverseProfile(
                 "RRR • Fire & Water Arena", "RRR: Fire & Water Alliance",
@@ -380,7 +382,7 @@ public class ComicStoryboardEngine {
         return candidate;
     }
 
-    private record UniverseProfile(
+    public record UniverseProfile(
         String worldName,
         String titleTheme,
         String openingLead,

@@ -29,6 +29,11 @@ public class LanguageDetector {
         Map<String, Integer> scores = new LinkedHashMap<>();
         scores.put("java", scoreJava(code));
         scores.put("python", scorePython(code));
+        scores.put("ruby", scoreRuby(code));
+        scores.put("php", scorePhp(code));
+        scores.put("kotlin", scoreKotlin(code));
+        scores.put("swift", scoreSwift(code));
+        scores.put("csharp", scoreCSharp(code));
         scores.put("typescript", scoreTypeScript(code));
         scores.put("javascript", scoreJavaScript(code));
         scores.put("cpp", scoreCpp(code));
@@ -63,10 +68,53 @@ public class LanguageDetector {
 
     private int scorePython(String code) {
         int s = 0;
-        if (Pattern.compile("(?m)^\\s*def\\s+\\w+\\s*\\(").matcher(code).find()) s += 14;
+        if (Pattern.compile("(?m)^\\s*(?:async\\s+)?def\\s+\\w+\\s*\\([^)]*\\)\\s*:").matcher(code).find()) s += 16;
+        else if (Pattern.compile("(?m)^\\s*def\\s+\\w+\\s*\\(").matcher(code).find()
+            && !Pattern.compile("(?m)^\\s*end\\b").matcher(code).find()) s += 12;
         if (code.contains("elif ") || code.contains("print(") || code.contains("len(")) s += 8;
         if (code.contains("range(") || code.contains("None") || code.contains("except")) s += 6;
         if (Pattern.compile("(?m)^\\s*(import|from)\\s+\\w+").matcher(code).find() && !code.contains(";")) s += 5;
+        return s;
+    }
+
+    private int scoreRuby(String code) {
+        int s = 0;
+        boolean hasEnd = Pattern.compile("(?m)^\\s*end\\b").matcher(code).find();
+        if (hasEnd && Pattern.compile("(?m)^\\s*def\\s+\\w+").matcher(code).find()) s += 18;
+        if (hasEnd && (code.contains("puts ") || code.contains("elsif ") || code.contains("do |"))) s += 14;
+        if (Pattern.compile("@[a-zA-Z_]\\w*").matcher(code).find() && hasEnd) s += 8;
+        return s;
+    }
+
+    private int scorePhp(String code) {
+        int s = 0;
+        if (code.contains("<?php") || code.contains("<?=")) s += 24;
+        if (Pattern.compile("\\$[a-zA-Z_]\\w*\\s*=").matcher(code).find()
+            && (code.contains("function ") || code.contains("echo ") || code.contains("->"))) s += 14;
+        return s;
+    }
+
+    private int scoreKotlin(String code) {
+        int s = 0;
+        if (Pattern.compile("(?m)^\\s*(?:suspend\\s+)?fun\\s+\\w+\\s*\\(").matcher(code).find()) s += 18;
+        if (Pattern.compile("\\bval\\s+[a-zA-Z_]\\w*\\s*[=:]").matcher(code).find()) s += 8;
+        if (code.contains("println(") || Pattern.compile(":\\s*(?:Int|String|Boolean|Double|Long)\\b").matcher(code).find()) s += 6;
+        return s;
+    }
+
+    private int scoreSwift(String code) {
+        int s = 0;
+        if (Pattern.compile("\\bfunc\\s+\\w+\\s*\\([^)]*\\)\\s*->").matcher(code).find()) s += 16;
+        if (code.contains("guard let ") || code.contains("if let ")) s += 12;
+        if (code.contains("import SwiftUI") || code.contains("import Foundation")) s += 18;
+        return s;
+    }
+
+    private int scoreCSharp(String code) {
+        int s = 0;
+        if (code.contains("Console.WriteLine") || code.contains("Console.ReadLine")) s += 18;
+        if (code.contains("using System;") || Pattern.compile("\\bnamespace\\s+[A-Z]\\w*").matcher(code).find()) s += 16;
+        if (code.contains(".Length") && !code.contains("System.out")) s += 6;
         return s;
     }
 
@@ -74,7 +122,8 @@ public class LanguageDetector {
         int s = 0;
         if (code.contains("console.log") || code.contains("document.")) s += 14;
         if (code.contains("=>")) s += 8;
-        if (Pattern.compile("\\b(const|let|var)\\s+\\w+\\s*=").matcher(code).find()) s += 8;
+        if (Pattern.compile("\\b(const|let)\\s+\\w+\\s*=").matcher(code).find()) s += 8;
+        else if (Pattern.compile("\\bvar\\s+\\w+\\s*=").matcher(code).find() && !code.contains("fun ") && !code.contains("func ")) s += 8;
         if (code.contains("===") || code.contains("undefined")) s += 6;
         return s;
     }

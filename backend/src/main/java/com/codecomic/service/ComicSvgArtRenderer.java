@@ -88,7 +88,7 @@ public class ComicSvgArtRenderer {
         }
 
         // World-specific architectural / atmospheric backdrop
-        drawWorldBackdrop(svg, width, height, palette, universe, isMovie);
+        drawWorldBackdrop(svg, width, height, palette, universe, isMovie, uid);
 
         // Live SMIL Animated Manga / Movie Energy Layer (flames, waves, Rasengan, matrix rain, HUD, accretion rings!)
         drawAnimatedUniverseEffects(svg, width, height, palette, universe, uid);
@@ -119,7 +119,7 @@ public class ComicSvgArtRenderer {
         }
     }
 
-    private void drawWorldBackdrop(StringBuilder svg, int w, int h, GenrePalette p, String universe, boolean isMovie) {
+    private void drawWorldBackdrop(StringBuilder svg, int w, int h, GenrePalette p, String universe, boolean isMovie, String uid) {
         int horizonY = (int) (h * 0.74);
         switch (universe) {
             case "naruto", "demonslayer" -> {
@@ -173,8 +173,60 @@ public class ComicSvgArtRenderer {
                         .append("\" fill=\"#f8fafc\" opacity=\"0.75\"/>");
                 }
             }
+            case "rrr" -> {
+                // Steel Railway Truss Bridge arches spanning fire & water canyon
+                svg.append("<rect x=\"0\" y=\"").append(horizonY - 68).append("\" width=\"").append(w).append("\" height=\"10\" fill=\"#0f172a\"/>");
+                for (int bx = 20; bx < w; bx += 90) {
+                    svg.append("<path d=\"M").append(bx).append(',').append(horizonY - 68)
+                        .append(" L").append(bx + 45).append(',').append(horizonY - 122)
+                        .append(" L").append(bx + 90).append(',').append(horizonY - 68)
+                        .append("\" fill=\"none\" stroke=\"#fb923c\" stroke-width=\"4\"/>");
+                    svg.append("<rect x=\"").append(bx + 40).append("\" y=\"").append(horizonY - 58)
+                        .append("\" width=\"12\" height=\"60\" fill=\"#1e293b\"/>");
+                }
+            }
+            case "kgf" -> {
+                // El Dorado stepped quarry mines + stacked gold bullion pyramids
+                svg.append("<path d=\"M0,").append(h).append(" L0,").append(horizonY - 85)
+                    .append(" L110,").append(horizonY - 85).append(" L135,").append(horizonY - 45)
+                    .append(" L").append(w - 150).append(",").append(horizonY - 45).append(" L").append(w - 120).append(",").append(horizonY - 95)
+                    .append(" L").append(w).append(",").append(horizonY - 95).append(" L").append(w).append(",").append(h).append(" Z\" fill=\"#1c1917\" opacity=\"0.88\"/>");
+                for (int g = 0; g < 3; g++) {
+                    svg.append("<rect x=\"").append(w / 2 - 48 + g * 34).append("\" y=\"").append(horizonY - 28)
+                        .append("\" width=\"28\" height=\"16\" rx=\"2\" fill=\"url(#gold_").append(uid).append(")\" stroke=\"#451a03\"/>");
+                }
+            }
+            case "three_idiots" -> {
+                // ICE Engineering College sunlit colonnade arches & chalkboard
+                for (int ax = 30; ax < w - 60; ax += 110) {
+                    svg.append("<path d=\"M").append(ax).append(',').append(horizonY)
+                        .append(" L").append(ax).append(',').append(horizonY - 85)
+                        .append(" Q").append(ax + 40).append(',').append(horizonY - 120).append(' ').append(ax + 80).append(',').append(horizonY - 85)
+                        .append(" L").append(ax + 80).append(',').append(horizonY).append("\" fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"4\" opacity=\"0.5\"/>");
+                }
+            }
+            case "inception" -> {
+                // Surreal folding city skyline upside down from upper edge
+                for (int ix = 15; ix < w - 40; ix += 78) {
+                    int bh = 55 + ((ix * 13) % 45);
+                    svg.append("<rect x=\"").append(ix).append("\" y=\"0\" width=\"42\" height=\"").append(bh)
+                        .append("\" fill=\"#0f172a\" fill-opacity=\"0.7\" stroke=\"#fbbf24\" stroke-width=\"1.2\"/>");
+                }
+            }
+            case "aot" -> {
+                // Towering Wall Maria monolithic outer barrier + colossal silhouette
+                svg.append("<rect x=\"0\" y=\"").append(horizonY - 96).append("\" width=\"").append(w)
+                    .append("\" height=\"96\" fill=\"#292524\" stroke=\"#1c1917\" stroke-width=\"3\"/>");
+                svg.append("<circle cx=\"").append(w / 2).append("\" cy=\"").append(horizonY - 118)
+                    .append("\" r=\"32\" fill=\"#7f1d1d\" opacity=\"0.78\"/>");
+            }
+            case "pushpa_jawan" -> {
+                // Blockbuster spotlights sweeping the arena
+                svg.append("<polygon points=\"60,").append(h).append(" 180,0 245,0\" fill=\"#fbbf24\" opacity=\"0.14\"/>");
+                svg.append("<polygon points=\"").append(w - 60).append(',').append(h).append(' ').append(w - 220).append(",0 ").append(w - 155).append(",0\" fill=\"#ef4444\" opacity=\"0.14\"/>");
+            }
             default -> {
-                // Mahishmati Fortress / RRR Iron Bridge / KGF Gold Quarry Battlements
+                // Mahishmati Fortress / Citadel Battlements
                 svg.append("<path d=\"M0,").append(h)
                     .append(" L0,").append(horizonY - 58)
                     .append(" L36,").append(horizonY - 58).append(" L36,").append(horizonY - 78).append(" L64,").append(horizonY - 78).append(" L64,").append(horizonY - 58)
