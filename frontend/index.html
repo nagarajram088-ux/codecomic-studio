@@ -190,7 +190,7 @@
             </button>
             <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
               <input id="chk-ai-art" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
-              <span>AI Panel Art (when Gemini key set)</span>
+              <span>AI Panel Art (Gemini Free / Paid)</span>
             </label>
           </div>
           <button id="btn-analyze" type="button" class="studio-btn-primary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-bold tracking-wide inline-flex items-center gap-2 shadow-md">
@@ -482,13 +482,13 @@
     <div class="studio-modal w-full max-w-md rounded-2xl border-2 p-5 shadow-2xl">
       <div class="flex items-start justify-between gap-2 mb-3">
         <div>
-          <h2 id="settings-title" class="text-lg font-bold">Optional Gemini AI Key (BYOK)</h2>
-          <p class="text-xs opacity-75">Uses <code>gemini-4-hydrogen</code> + <code>gemini-nano-banana-2.1</code> when set. Without a key, our fast Java Compiler &amp; SVG engine handles everything locally.</p>
+          <h2 id="settings-title" class="text-lg font-bold">Gemini API Key (Free &amp; Paid Tiers)</h2>
+          <p class="text-xs opacity-75">Free-tier keys use <code>gemini-4-hydrogen</code> / <code>gemini-3.8-flash</code> / <code>gemini-3.5-flash-lite</code> for custom story + animated manga SVG scenes; billed keys also unlock <code>gemini-nano-banana-2.1</code> raster art. Auto-falls back to our unlimited Java 21 SVG engine if Google quotas trigger.</p>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Close settings" class="min-w-[40px] min-h-[40px] rounded-lg border font-bold">&times;</button>
       </div>
       <form id="settings-form" class="space-y-3">
-        <label for="input-gemini-key" class="block text-xs font-bold uppercase tracking-wide">Gemini API Key (kept in browser session only)</label>
+        <label for="input-gemini-key" class="block text-xs font-bold uppercase tracking-wide">Paste Gemini API Key from aistudio.google.com/apikey</label>
         <input id="input-gemini-key" type="password" autocomplete="new-password" placeholder="AIza..." class="studio-input w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm font-mono" />
         <div class="flex justify-between gap-2">
           <button id="btn-clear-key" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold">Clear Key</button>

@@ -140,7 +140,13 @@ public class DebugComicController {
 
         if (geminiAiService.isConfigured(requestApiKey)) {
             GeminiAiService.AiEnhancement ai = geminiAiService.enhanceDebuggingAndStory(
-                request.code(), base, spokenLang, storyFormat, genre + " / " + resolvedUniverse, requestApiKey
+                request.code(),
+                base,
+                spokenLang,
+                storyFormat,
+                genre + " / " + resolvedUniverse,
+                requestApiKey,
+                request.shouldGenerateAiArt()
             );
             if (ai != null) {
                 aiPowered = true;
@@ -150,10 +156,12 @@ public class DebugComicController {
                 conceptExplanation = blankFallback(ai.logicConceptExplanation(), conceptExplanation);
                 comicTitle = blankFallback(ai.comicTitle(), comicTitle);
                 panels = mergeAiPanels(panels, ai.panels(), storyFormat, genre, resolvedUniverse, base);
+                aiArtworkGenerated = ai.panels().stream().anyMatch(p -> p.customSvg() != null && !p.customSvg().isBlank());
             }
             if (request.shouldGenerateAiArt()) {
                 panels = geminiAiService.generatePanelArtworkInParallel(panels, requestApiKey);
-                aiArtworkGenerated = panels.stream().anyMatch(p -> p.aiImageDataUrl() != null && !p.aiImageDataUrl().isBlank());
+                aiArtworkGenerated = aiArtworkGenerated
+                    || panels.stream().anyMatch(p -> p.aiImageDataUrl() != null && !p.aiImageDataUrl().isBlank());
             }
         }
 
@@ -241,10 +249,12 @@ public class DebugComicController {
             }
             String sfx = blankFallback(ai.sfxText(), base.sfxText());
             String charName = blankFallback(ai.characterName(), base.characterName());
-            String updatedSvg = svgRenderer.renderPanelSvg(
-                base.panelNumber(), storyFormat, genre, universe, analysis.primaryErrorType(),
-                sfx, charName, base.codeOverlay(), analysis.severity()
-            );
+            String updatedSvg = (ai.customSvg() != null && !ai.customSvg().isBlank())
+                ? ai.customSvg()
+                : svgRenderer.renderPanelSvg(
+                    base.panelNumber(), storyFormat, genre, universe, analysis.primaryErrorType(),
+                    sfx, charName, base.codeOverlay(), analysis.severity()
+                );
             merged.add(new ComicPanelDto(
                 base.panelNumber(),
                 base.shotType(),

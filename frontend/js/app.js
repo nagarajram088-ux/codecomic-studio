@@ -650,12 +650,20 @@ function wireEvents() {
   el.settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     setSessionGeminiKey(el.inputGeminiKey.value);
+    const hasKey = Boolean(getSessionGeminiKey());
+    el.chkAiArt.checked = hasKey;
+    el.engineBadge.textContent = hasKey ? 'Java 21 + Gemini AI' : 'Java 21 Engine';
     closeModal(el.settingsModal);
-    showToast(getSessionGeminiKey() ? 'Gemini API key saved for this session!' : 'Cleared Gemini API key.');
+    showToast(hasKey ? 'Gemini API key saved — generating AI manga!' : 'Cleared Gemini API key.');
+    if (hasKey && el.codeInput.value.trim()) {
+      runAnalyze();
+    }
   });
   el.btnClearKey.addEventListener('click', () => {
     el.inputGeminiKey.value = '';
     setSessionGeminiKey('');
+    el.chkAiArt.checked = false;
+    el.engineBadge.textContent = 'Java 21 Engine';
     closeModal(el.settingsModal);
     showToast('Gemini API key cleared.');
   });
@@ -707,8 +715,11 @@ async function init() {
     const health = await fetchHealth();
     const hasGemini = Boolean(health.geminiConfigured || getSessionGeminiKey());
     el.engineBadge.textContent = hasGemini ? 'Java 21 + Gemini AI' : 'Java 21 Engine';
+    el.chkAiArt.checked = hasGemini;
   } catch {
-    el.engineBadge.textContent = getSessionGeminiKey() ? 'Java 21 + Gemini AI' : 'Java 21 Engine';
+    const hasSession = Boolean(getSessionGeminiKey());
+    el.engineBadge.textContent = hasSession ? 'Java 21 + Gemini AI' : 'Java 21 Engine';
+    el.chkAiArt.checked = hasSession;
   }
 
   const shareSlug = new URLSearchParams(window.location.search).get('share');
