@@ -186,6 +186,11 @@ function setLoadingState(loading) {
   el.btnAnalyze.disabled = loading;
   el.analyzeBtnLabel.textContent = loading ? 'Debugging & Drawing...' : 'Debug & Generate Comic';
 
+  if (loading) {
+    el.severityBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-200 text-slate-800';
+    el.severityBadge.textContent = 'Analyzing...';
+  }
+
   el.diagEmpty.classList.add('hidden');
   el.diagError.classList.add('hidden');
   el.diagContent.classList.toggle('hidden', loading);

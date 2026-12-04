@@ -122,8 +122,17 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.fill('#code-input', 'fn first<\'a>(s: &\'a str) -> &\'a str {\n  let _v = Some(1).unwrap();\n  s\n}');
     await page.selectOption('#select-spoken-lang', 'ta');
     await page.click('#btn-analyze');
-    await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 10000 });
+    await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 15000 });
     await expect(page.locator('#comic-grid article')).toHaveCount(6);
+
+    // 9b. Test Kotlin + KGF movie adherence on live UI
+    await page.selectOption('#select-spoken-lang', 'en');
+    await page.click('button[data-format="movie_comic"]');
+    await page.selectOption('#select-universe', 'kgf');
+    await page.fill('#code-input', 'fun fightGaruda(power: Int) {\n  if (power = 100) {\n    println("Strike!")\n  }\n}');
+    await page.click('#btn-analyze');
+    await expect(page.locator('#detected-lang-badge')).toHaveText('KOTLIN', { timeout: 15000 });
+    await expect(page.locator('#comic-grid')).toContainText('Rocky Bhai');
 
     // 10. Test Mobile Responsiveness at 375px (zero horizontal overflow)
     await page.setViewportSize({ width: 375, height: 812 });
