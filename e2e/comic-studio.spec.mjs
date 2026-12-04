@@ -1,0 +1,125 @@
+import { test, expect } from '@playwright/test';
+
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:8080';
+
+test.describe('CodeComic Studio End-to-End Verification', () => {
+  test('onboarding preferences persist, switch themes, and debug all programming languages cleanly', async ({ page }) => {
+    const consoleErrors = [];
+    const pageErrors = [];
+    const serverErrors = [];
+
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('response', (res) => {
+      if (res.status() >= 500) serverErrors.push(`${res.status()} ${res.url()}`);
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+
+    // 1. First visit shows Onboarding Modal asking language + Anime/Manga vs Movies
+    const modal = page.locator('#onboarding-modal');
+    await expect(modal).toBeVisible();
+    await page.fill('#modal-display-name', 'Nagaraj');
+    await page.selectOption('#modal-spoken-lang', 'hi');
+    await page.locator('label.style-choice-card', { hasText: 'Movie Comic' }).click();
+    await page.selectOption('#modal-genre', 'cyberpunk_scifi');
+    await page.click('#onboarding-form button[type="submit"]');
+
+    await expect(modal).toBeHidden();
+    await expect(page.locator('body')).toHaveClass(/theme-cinema/);
+    await expect(page.locator('#comic-edition-tag')).toContainText('Widescreen Cinema');
+
+    // Reload verifies local + backend preference persistence without re-prompting onboarding
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(modal).toBeHidden();
+    await expect(page.locator('#select-spoken-lang')).toHaveValue('hi');
+
+    // Switch back to Anime / Manga + English via top quick bar
+    await page.selectOption('#select-spoken-lang', 'en');
+    await page.click('button[data-format="anime_manga"]');
+    await expect(page.locator('body')).toHaveClass(/theme-manga/);
+
+    // 2. Test Java NPE & String == sample
+    await page.click('button[data-sample="java-npe"]');
+    await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#detected-lang-badge')).toHaveText('JAVA');
+    await expect(page.locator('#comic-grid article')).toHaveCount(4);
+    await expect(page.locator('#fixed-code-view')).toContainText('.equals(');
+
+    // Verify Diff tab & Apply Fix button
+    await page.click('button[data-code-tab="diff"]');
+    await expect(page.locator('#diff-code-view')).toBeVisible();
+    await page.click('#btn-apply-fix');
+    const editorText = await page.inputValue('#code-input');
+    expect(editorText).toContain('.equals(');
+
+    // 3. Test Real Java Compiler Compile-Error sample
+    await page.click('button[data-sample="java-compile"]');
+    await expect(page.locator('#severity-badge')).toHaveText(/Compile Error/i);
+    await expect(page.locator('#comic-grid article')).toHaveCount(4);
+
+    // 4. Test Python Off-By-One & Missing Colon
+    await page.click('button[data-sample="python-oob"]');
+    await expect(page.locator('#detected-lang-badge')).toHaveText('PYTHON');
+    await expect(page.locator('#fixed-code-view')).toContainText('def print_scores(items):');
+
+    // 5. Test JS Assignment-in-Condition & C++ Div-by-Zero & SQL = NULL
+    await page.click('button[data-sample="js-assign"]');
+    await expect(page.locator('#detected-lang-badge')).toHaveText('JAVASCRIPT');
+
+    await page.click('button[data-sample="cpp-zero"]');
+    await expect(page.locator('#detected-lang-badge')).toHaveText('CPP');
+
+    await page.click('button[data-sample="sql-null"]');
+    await expect(page.locator('#detected-lang-badge')).toHaveText('SQL');
+    await expect(page.locator('#fixed-code-view')).toContainText('IS NULL');
+
+    // 6. Test Clean Code sample
+    await page.click('button[data-sample="clean-py"]');
+    await expect(page.locator('#severity-badge')).toHaveText(/Clean Code/i);
+
+    // 7. Test Theater Focus Reader + Next/Prev Navigation
+    await page.click('#btn-view-focus');
+    await expect(page.locator('#comic-focus')).toBeVisible();
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 4');
+    await page.click('#btn-next-panel');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 2 / 4');
+    await page.click('#btn-prev-panel');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 4');
+
+    // 8. Test History Drawer & Load + Delete Roundtrip
+    await page.click('#btn-open-history');
+    await expect(page.locator('#history-drawer')).toHaveAttribute('aria-hidden', 'false');
+    await expect(page.locator('#history-body')).toContainText('MANGA CHAPTER');
+    const deleteButtons = page.locator('#history-body button', { hasText: 'Delete' });
+    const countBeforeDelete = await deleteButtons.count();
+    expect(countBeforeDelete).toBeGreaterThan(0);
+    await deleteButtons.first().click();
+    await expect(deleteButtons).toHaveCount(countBeforeDelete - 1, { timeout: 10000 });
+    await page.click('#btn-close-history');
+
+    // 9. Test Go & Rust custom pasted code + Share Link (?share=<slug>) round-trip
+    await page.fill('#code-input', 'package main\nimport "fmt"\nfunc main() {\n  arr := []int{1,2}\n  for i := 0; i <= len(arr); i++ { fmt.Println(arr[i]) }\n}');
+    await page.click('#btn-analyze');
+    await expect(page.locator('#detected-lang-badge')).toHaveText('GO', { timeout: 10000 });
+
+    await page.fill('#code-input', 'fn first<\'a>(s: &\'a str) -> &\'a str {\n  let _v = Some(1).unwrap();\n  s\n}');
+    await page.selectOption('#select-spoken-lang', 'ta');
+    await page.click('#btn-analyze');
+    await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 10000 });
+    await expect(page.locator('#comic-grid article')).toHaveCount(4);
+
+    // 10. Test Mobile Responsiveness at 375px (zero horizontal overflow)
+    await page.setViewportSize({ width: 375, height: 812 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+
+    // 11. Assert zero console/page/5xx errors
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    expect(serverErrors).toEqual([]);
+  });
+});

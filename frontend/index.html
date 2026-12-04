@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeComic Studio — Java Code Debugger &amp; Manga/Movie Story Engine</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tailwind.css" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body class="theme-manga min-h-screen antialiased selection:bg-rose-500 selection:text-white">
+  <a href="#main-workspace" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-rose-600 focus:text-white focus:rounded-lg">
+    Skip to workspace
+  </a>
+
+  <!-- Top Navigation Header -->
+  <header class="studio-header sticky top-0 z-30 border-b-2 transition-colors">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="brand-emblem w-10 h-10 rounded-lg flex items-center justify-center font-display text-xl tracking-wider shadow-sm" aria-hidden="true">
+          CC
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">CodeComic Studio</h1>
+            <span id="engine-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-full border">
+              Java 21 Engine
+            </span>
+          </div>
+          <p class="text-xs opacity-75">Debug any language &bull; Turn errors &amp; logic into Manga or Movie Comics</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Studio controls">
+        <button id="btn-open-onboarding" type="button" class="studio-btn-secondary min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+          <span aria-hidden="true">&#9881;</span>
+          <span id="active-profile-pill">Manga &bull; EN</span>
+        </button>
+        <button id="btn-open-history" type="button" class="studio-btn-secondary min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+          <span aria-hidden="true">&#128214;</span>
+          <span>History</span>
+          <span id="history-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-600 text-white">0</span>
+        </button>
+        <button id="btn-open-settings" type="button" aria-label="Gemini AI Settings" class="studio-btn-secondary min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+          <span aria-hidden="true">&#128273;</span>
+          <span class="hidden sm:inline">Gemini AI</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Quick Preference Ribbon -->
+  <section class="preference-bar border-b transition-colors" aria-label="Quick style and language preferences">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2">
+        <label for="select-spoken-lang" class="text-xs font-semibold uppercase tracking-wide opacity-75">Explain in</label>
+        <select id="select-spoken-lang" class="studio-select min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium">
+          <option value="en">English</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="ja">Japanese (日本語)</option>
+          <option value="ta">Tamil (தமிழ்)</option>
+          <option value="te">Telugu (తెలుగు)</option>
+          <option value="es">Spanish (Español)</option>
+          <option value="fr">French (Français)</option>
+          <option value="de">German (Deutsch)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="select-code-lang" class="text-xs font-semibold uppercase tracking-wide opacity-75">Code</label>
+        <select id="select-code-lang" class="studio-select min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium">
+          <option value="auto">Auto-Detect Any</option>
+          <option value="java">Java (javac)</option>
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="cpp">C++</option>
+          <option value="c">C</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="sql">SQL</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-1.5" role="group" aria-label="Comic style format">
+        <button type="button" data-format="anime_manga" class="format-pill min-h-[40px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">
+          Anime / Manga
+        </button>
+        <button type="button" data-format="movie_comic" class="format-pill min-h-[40px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">
+          Movie Comic
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="select-genre" class="text-xs font-semibold uppercase tracking-wide opacity-75">Genre</label>
+        <select id="select-genre" class="studio-select min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium">
+          <option value="shonen_battle">Shonen Battle</option>
+          <option value="cyberpunk_scifi">Cyberpunk Sci-Fi</option>
+          <option value="detective_noir">Detective Noir</option>
+          <option value="fantasy_quest">Fantasy Quest</option>
+          <option value="space_opera">Space Opera</option>
+          <option value="slice_of_life">Slice of Life</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Split Studio Workspace -->
+  <main id="main-workspace" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left Column: Code Editor + Diagnostics -->
+    <section class="lg:col-span-5 flex flex-col gap-4" aria-label="Code Editor and Error Analyzer">
+      <div class="studio-card rounded-xl p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">1. Paste Any Code Block</h2>
+            <p class="text-xs opacity-75">Try a sample or paste Java, Python, JS, C++, Go, Rust, or SQL</p>
+          </div>
+          <span id="detected-lang-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-900 text-amber-300">
+            AUTO
+          </span>
+        </div>
+
+        <!-- Sample Presets -->
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Sample buggy code snippets">
+          <button type="button" data-sample="java-npe" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Java NPE</button>
+          <button type="button" data-sample="java-compile" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Java Syntax</button>
+          <button type="button" data-sample="python-oob" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Python Bug</button>
+          <button type="button" data-sample="js-assign" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">JS Logic</button>
+          <button type="button" data-sample="cpp-zero" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">C++ Zero</button>
+          <button type="button" data-sample="sql-null" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">SQL Trap</button>
+          <button type="button" data-sample="clean-py" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Clean Code</button>
+        </div>
+
+        <!-- Line-numbered editor container -->
+        <div class="code-editor-shell rounded-lg overflow-hidden border-2 border-slate-800 bg-[#0d1322] text-slate-100">
+          <div class="flex items-center justify-between px-3 py-1.5 bg-[#151d33] border-b border-slate-700 text-[11px] font-mono text-slate-300">
+            <span id="editor-filename">snippet.code</span>
+            <span>Ctrl+Enter to Debug</span>
+          </div>
+          <div class="flex h-[270px] overflow-hidden">
+            <pre id="line-numbers" aria-hidden="true" class="select-none py-3 px-2.5 text-right font-mono text-xs leading-6 text-slate-500 bg-[#0a0f1c] border-r border-slate-800 min-w-[2.75rem] overflow-hidden">1</pre>
+            <textarea
+              id="code-input"
+              aria-label="Code input editor"
+              spellcheck="false"
+              wrap="off"
+              class="w-full h-full p-3 bg-transparent font-mono text-xs sm:text-sm leading-6 text-slate-100 focus:outline-none resize-none overflow-auto"
+              placeholder="Paste code in Java, Python, C++, JavaScript, Go, Rust, SQL..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button id="btn-clear-code" type="button" class="studio-btn-secondary min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold">
+              Clear
+            </button>
+            <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+              <input id="chk-ai-art" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+              <span>AI Panel Art (when Gemini key set)</span>
+            </label>
+          </div>
+          <button id="btn-analyze" type="button" class="studio-btn-primary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-bold tracking-wide inline-flex items-center gap-2 shadow-md">
+            <span id="analyze-btn-label">Debug &amp; Generate Comic</span>
+            <span aria-hidden="true">&#9889;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Diagnosis & Fixed Code Panel -->
+      <div class="studio-card rounded-xl p-4 flex flex-col gap-3" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold">2. Error Type &amp; Fix Diagnosis</h2>
+          <span id="severity-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-200 text-slate-800">
+            Ready
+          </span>
+        </div>
+
+        <!-- 4 States Container -->
+        <div id="diagnosis-empty" class="py-6 text-center text-sm opacity-75">
+          Paste any buggy or clean code above and hit <strong>Debug &amp; Generate Comic</strong> to inspect errors and generate your visual story.
+        </div>
+
+        <div id="diagnosis-loading" class="hidden space-y-2.5 py-2" role="status" aria-busy="true">
+          <div class="h-5 bg-slate-300/40 rounded animate-pulse w-2/3"></div>
+          <div class="h-14 bg-slate-300/40 rounded animate-pulse"></div>
+          <div class="h-24 bg-slate-300/40 rounded animate-pulse"></div>
+        </div>
+
+        <div id="diagnosis-error" class="hidden p-3 rounded-lg border border-red-400 bg-red-50 text-red-900 text-sm">
+          <p id="diagnosis-error-msg" class="font-medium"></p>
+          <button id="btn-retry-analyze" type="button" class="mt-2 px-3 py-1.5 rounded bg-red-600 text-white text-xs font-bold">
+            Retry Analysis
+          </button>
+        </div>
+
+        <div id="diagnosis-content" class="hidden flex flex-col gap-3">
+          <div class="p-3 rounded-lg border-l-4 border-rose-500 bg-slate-900/5 dark:bg-white/5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span id="error-type-label" class="font-mono text-xs font-bold text-rose-600">ErrorType</span>
+              <span id="latency-label" class="text-[11px] font-mono opacity-75">0 ms</span>
+            </div>
+            <p id="error-summary-text" class="text-sm font-medium leading-relaxed"></p>
+          </div>
+
+          <ul id="diagnostics-list" class="space-y-2" aria-label="Line diagnostics"></ul>
+
+          <!-- Code Fix Tabs -->
+          <div class="border rounded-lg overflow-hidden border-slate-700/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-900 text-slate-100 text-xs">
+              <div class="flex items-center gap-1" role="tablist">
+                <button type="button" data-code-tab="fixed" role="tab" aria-selected="true" class="code-tab-btn px-2.5 py-1 rounded font-semibold bg-rose-600 text-white">
+                  Fixed Code
+                </button>
+                <button type="button" data-code-tab="diff" role="tab" aria-selected="false" class="code-tab-btn px-2.5 py-1 rounded font-semibold text-slate-300 hover:text-white">
+                  Before / After
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-apply-fix" type="button" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+                  Apply Fix
+                </button>
+                <button id="btn-copy-fix" type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold">
+                  Copy
+                </button>
+              </div>
+            </div>
+            <pre id="fixed-code-view" class="p-3 bg-[#0d1322] text-emerald-300 font-mono text-xs leading-6 overflow-x-auto max-h-56"></pre>
+            <div id="diff-code-view" class="hidden grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-700 bg-[#0d1322] font-mono text-xs">
+              <pre id="diff-before" class="p-3 text-rose-300 overflow-x-auto max-h-56"></pre>
+              <pre id="diff-after" class="p-3 text-emerald-300 overflow-x-auto max-h-56"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Manga / Movie Comic Theater -->
+    <section class="lg:col-span-7 flex flex-col gap-4" aria-label="Comic Storyboard Theater">
+      <div class="studio-card rounded-xl p-4 sm:p-5 flex flex-col gap-4 min-h-[600px]">
+        <!-- Theater Header -->
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b pb-3 border-slate-500/20">
+          <div>
+            <span id="comic-edition-tag" class="inline-block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-amber-400 text-slate-950 mb-1">
+              4-Koma Manga Edition
+            </span>
+            <h2 id="comic-title-heading" class="font-display text-2xl sm:text-3xl tracking-wide">
+              Your Code Logic Story Appears Here
+            </h2>
+            <p id="concept-summary-banner" class="text-xs sm:text-sm opacity-80 mt-0.5">
+              Choose Anime/Manga or Movie Comic above, pick your language, and debug any snippet.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-view-grid" type="button" class="studio-btn-secondary min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold" title="4-Panel Grid">
+              Grid
+            </button>
+            <button id="btn-view-focus" type="button" class="studio-btn-secondary min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold" title="Cinema Single-Panel Reader">
+              Theater
+            </button>
+            <button id="btn-autoplay" type="button" class="studio-btn-secondary min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold" title="Auto-play Story">
+              &#9654; Play
+            </button>
+            <button id="btn-narrate" type="button" class="studio-btn-secondary min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold" title="Read story aloud">
+              &#128266; Read
+            </button>
+            <button id="btn-share-comic" type="button" class="studio-btn-secondary min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold hidden">
+              Share Link
+            </button>
+            <button id="btn-export-comic" type="button" class="studio-btn-secondary min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold hidden">
+              Export HTML
+            </button>
+          </div>
+        </div>
+
+        <!-- Comic Empty State -->
+        <div id="comic-empty" class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
+          <div class="w-20 h-20 rounded-2xl border-4 border-current flex items-center justify-center font-display text-3xl mb-4 rotate-[-3deg]">
+            POW!
+          </div>
+          <h3 class="text-lg font-bold mb-1">Ready to Turn Bugs Into Comics</h3>
+          <p class="text-sm opacity-75 max-w-md mb-5">
+            Pick a sample on the left or paste any code block. CodeComic Studio analyzes the exact bug, explains the logic concept, and draws a 4-panel Anime Manga or Movie Comic in your preferred language.
+          </p>
+          <button id="btn-quick-demo" type="button" class="studio-btn-primary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-bold">
+            Run Instant Demo Comic
+          </button>
+        </div>
+
+        <!-- Comic Loading Skeleton -->
+        <div id="comic-loading" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 py-2" role="status" aria-busy="true">
+          <div class="h-56 rounded-xl bg-slate-400/20 animate-pulse"></div>
+          <div class="h-56 rounded-xl bg-slate-400/20 animate-pulse"></div>
+          <div class="h-56 rounded-xl bg-slate-400/20 animate-pulse"></div>
+          <div class="h-56 rounded-xl bg-slate-400/20 animate-pulse"></div>
+        </div>
+
+        <!-- Concept Lesson Card -->
+        <div id="concept-lesson-card" class="hidden p-3.5 rounded-xl border-2 border-current/20 bg-amber-400/10">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80 mb-1">
+            <span>&#128161; Core Logic Concept</span>
+            <span id="ai-mode-pill" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px]">Java Engine</span>
+          </div>
+          <h3 id="concept-title" class="text-base font-bold"></h3>
+          <p id="concept-explanation" class="text-sm mt-1 leading-relaxed"></p>
+        </div>
+
+        <!-- 4-Panel Comic Grid -->
+        <div id="comic-grid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Single-Panel Focus Reader -->
+        <div id="comic-focus" class="hidden flex flex-col gap-3">
+          <div id="focus-panel-slot"></div>
+          <div class="flex items-center justify-between pt-1">
+            <button id="btn-prev-panel" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold">
+              &larr; Prev Panel
+            </button>
+            <span id="focus-counter" class="text-sm font-mono font-bold">Panel 1 / 4</span>
+            <button id="btn-next-panel" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold">
+              Next Panel &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Onboarding Preferences Modal (Asks Language, Anime/Manga vs Movie, Genre) -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="studio-modal w-full max-w-xl rounded-2xl border-2 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-rose-500">Welcome to CodeComic Studio</span>
+          <h2 id="onboarding-title" class="font-display text-2xl sm:text-3xl tracking-wide mt-0.5">Personalize Your Comic Engine</h2>
+          <p class="text-xs sm:text-sm opacity-75 mt-1">Tell us your language and whether you love Anime/Manga or Movies — every bug &amp; logic lesson adapts to you.</p>
+        </div>
+        <button id="btn-close-onboarding" type="button" aria-label="Close setup modal" class="min-w-[40px] min-h-[40px] rounded-lg border font-bold">
+          &times;
+        </button>
+      </div>
+
+      <form id="onboarding-form" class="space-y-4">
+        <div>
+          <label for="modal-display-name" class="block text-xs font-bold uppercase tracking-wide mb-1">Your Name / Hero Alias</label>
+          <input id="modal-display-name" type="text" maxlength="60" placeholder="e.g., Raj / Code Shinobi" class="studio-input w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-spoken-lang" class="block text-xs font-bold uppercase tracking-wide mb-1">Explanation Language</label>
+            <select id="modal-spoken-lang" class="studio-select w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm">
+              <option value="en">English</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="ja">Japanese (日本語)</option>
+              <option value="ta">Tamil (தமிழ்)</option>
+              <option value="te">Telugu (తెలుగు)</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+            </select>
+          </div>
+          <div>
+            <label for="modal-code-lang" class="block text-xs font-bold uppercase tracking-wide mb-1">Default Code Language</label>
+            <select id="modal-code-lang" class="studio-select w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm">
+              <option value="auto">Auto-Detect Any Language</option>
+              <option value="java">Java</option>
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="cpp">C++</option>
+              <option value="c">C</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="sql">SQL</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wide mb-2">Do you prefer Anime / Manga or Movies?</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="style-choice-card cursor-pointer rounded-xl border-2 p-3 flex flex-col gap-1">
+              <input type="radio" name="storyFormat" value="anime_manga" class="sr-only" checked />
+              <span class="font-display text-lg tracking-wide text-rose-500">Anime / Manga</span>
+              <span class="text-xs opacity-80">Ink screentones, speed lines, katakana SFX &amp; 4-Koma manga layout</span>
+            </label>
+            <label class="style-choice-card cursor-pointer rounded-xl border-2 p-3 flex flex-col gap-1">
+              <input type="radio" name="storyFormat" value="movie_comic" class="sr-only" />
+              <span class="font-display text-lg tracking-wide text-amber-500">Movie Comic</span>
+              <span class="text-xs opacity-80">16:9 widescreen cinema frames, director shot tags &amp; theater grading</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="modal-genre" class="block text-xs font-bold uppercase tracking-wide mb-1">Favorite Genre / Vibe</label>
+          <select id="modal-genre" class="studio-select w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm">
+            <option value="shonen_battle">Shonen Battle (Action &amp; Rivalries)</option>
+            <option value="cyberpunk_scifi">Cyberpunk Sci-Fi (Neon &amp; Hackers)</option>
+            <option value="detective_noir">Detective Noir (Clues &amp; Mysteries)</option>
+            <option value="fantasy_quest">Fantasy Quest (Magic &amp; Guilds)</option>
+            <option value="space_opera">Space Opera (Starships &amp; Warp Cores)</option>
+            <option value="slice_of_life">Slice of Life (Campus &amp; Clubs)</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="submit" class="studio-btn-primary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-bold w-full sm:w-auto">
+            Save &amp; Launch Studio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Gemini API Key Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="studio-modal w-full max-w-md rounded-2xl border-2 p-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h2 id="settings-title" class="text-lg font-bold">Optional Gemini AI Key (BYOK)</h2>
+          <p class="text-xs opacity-75">Uses <code>gemini-4-hydrogen</code> + <code>gemini-nano-banana-2.1</code> when set. Without a key, our fast Java Compiler &amp; SVG engine handles everything locally.</p>
+        </div>
+        <button id="btn-close-settings" type="button" aria-label="Close settings" class="min-w-[40px] min-h-[40px] rounded-lg border font-bold">&times;</button>
+      </div>
+      <form id="settings-form" class="space-y-3">
+        <label for="input-gemini-key" class="block text-xs font-bold uppercase tracking-wide">Gemini API Key (kept in browser session only)</label>
+        <input id="input-gemini-key" type="password" autocomplete="new-password" placeholder="AIza..." class="studio-input w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm font-mono" />
+        <div class="flex justify-between gap-2">
+          <button id="btn-clear-key" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold">Clear Key</button>
+          <button id="btn-save-key" type="submit" class="studio-btn-primary min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold">Save Key</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Drawer -->
+  <aside id="history-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md studio-modal border-l-2 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col" aria-label="Saved Comic History" aria-hidden="true">
+    <div class="p-4 border-b flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-bold">Saved Comics (Supabase)</h2>
+        <p class="text-xs opacity-75">Reload or share any past debug storyboard</p>
+      </div>
+      <button id="btn-close-history" type="button" aria-label="Close history" class="min-w-[40px] min-h-[40px] rounded-lg border font-bold">&times;</button>
+    </div>
+    <div id="history-body" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

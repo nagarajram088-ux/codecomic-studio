@@ -1,0 +1,212 @@
+:root {
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bangers', 'Impact', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Anime / Manga Theme: High-contrast paper, ink borders & halftone vibe */
+body.theme-manga {
+  background-color: #f8f6f0;
+  background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+  background-size: 14px 14px;
+  color: #0f172a;
+}
+
+body.theme-manga .studio-header,
+body.theme-manga .preference-bar,
+body.theme-manga .studio-card,
+body.theme-manga .studio-modal {
+  background-color: #ffffff;
+  border-color: #0f172a;
+  color: #0f172a;
+}
+
+body.theme-manga .studio-card {
+  border-width: 2.5px;
+  box-shadow: 5px 5px 0 #0f172a;
+}
+
+body.theme-manga .brand-emblem {
+  background-color: #e11d48;
+  color: #ffffff;
+  border: 2px solid #0f172a;
+}
+
+body.theme-manga .studio-btn-primary {
+  background-color: #e11d48;
+  color: #ffffff;
+  border: 2px solid #0f172a;
+  box-shadow: 3px 3px 0 #0f172a;
+}
+
+body.theme-manga .studio-btn-primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #0f172a;
+}
+
+body.theme-manga .studio-btn-secondary,
+body.theme-manga .studio-select,
+body.theme-manga .studio-input,
+body.theme-manga .sample-chip {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border: 1.5px solid #0f172a;
+}
+
+body.theme-manga .sample-chip:hover {
+  background-color: #ffe4e6;
+}
+
+/* Movie Comic Theme: Dark Cinema Storyboard Workspace */
+body.theme-cinema {
+  background-color: #090d16;
+  background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: #f1f5f9;
+}
+
+body.theme-cinema .studio-header,
+body.theme-cinema .preference-bar,
+body.theme-cinema .studio-card,
+body.theme-cinema .studio-modal {
+  background-color: #111827;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+body.theme-cinema .studio-card {
+  border-width: 1.5px;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.8);
+}
+
+body.theme-cinema .brand-emblem {
+  background-color: #f59e0b;
+  color: #090d16;
+  border: 2px solid #fbbf24;
+}
+
+body.theme-cinema .studio-btn-primary {
+  background-color: #f59e0b;
+  color: #090d16;
+  border: 1.5px solid #fbbf24;
+}
+
+body.theme-cinema .studio-btn-primary:hover {
+  background-color: #fbbf24;
+}
+
+body.theme-cinema .studio-btn-secondary,
+body.theme-cinema .studio-select,
+body.theme-cinema .studio-input,
+body.theme-cinema .sample-chip {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #475569;
+}
+
+body.theme-cinema .sample-chip:hover {
+  background-color: #334155;
+}
+
+/* Active Format Toggle Pill */
+.format-pill {
+  border: 1.5px solid currentColor;
+  opacity: 0.72;
+}
+
+.format-pill.is-active {
+  opacity: 1;
+  background-color: #e11d48;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+body.theme-cinema .format-pill.is-active {
+  background-color: #f59e0b;
+  color: #090d16;
+  border-color: #fbbf24;
+}
+
+/* Comic Panel Frame */
+.comic-panel,
+.comic-panel-card {
+  border: 3px solid #0f172a;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+body.theme-manga .comic-panel,
+body.theme-manga .comic-panel-card {
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #0f172a;
+}
+
+body.theme-cinema .comic-panel,
+body.theme-cinema .comic-panel-card {
+  background: #0f172a;
+  border-color: #475569;
+  box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.85);
+}
+
+/* Explicit layout & border utilities paired with static Tailwind output */
+.h-\[270px\] { height: 270px; }
+.h-full { height: 100%; }
+.min-w-\[2\.75rem\] { min-width: 2.75rem; }
+.resize-none { resize: none; }
+.border-slate-500\/20 { border-color: rgba(100, 116, 139, 0.2); }
+.border-slate-500\/25 { border-color: rgba(100, 116, 139, 0.25); }
+
+.comic-panel-card.is-highlighted {
+  outline: 3px solid #f59e0b;
+  transform: translateY(-2px);
+}
+
+.comic-art-frame svg,
+.comic-art-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.speech-bubble {
+  position: relative;
+  border-radius: 12px;
+  border: 2px solid #0f172a;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 0.65rem 0.85rem;
+}
+
+.style-choice-card:has(input:checked) {
+  border-color: #e11d48;
+  background-color: rgba(225, 29, 72, 0.08);
+}
+
+body.theme-cinema .style-choice-card:has(input:checked) {
+  border-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

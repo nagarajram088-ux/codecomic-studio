@@ -1,0 +1,16 @@
+# Build artifacts & dependencies
+backend/target/
+**/target/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+.env
+.env.*
+!.env.example
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
