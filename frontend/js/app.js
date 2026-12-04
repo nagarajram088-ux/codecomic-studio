@@ -253,6 +253,17 @@ function renderComicPanels() {
   const result = appState.currentResult;
   if (!result || !result.panels) return;
 
+  el.comicGrid.innerHTML = '';
+  result.panels.forEach((panel, idx) => {
+    const card = buildPanelElement(panel, appState.autoplayTimer !== null && idx === appState.focusIndex);
+    card.addEventListener('click', () => {
+      appState.focusIndex = idx;
+      appState.viewMode = 'focus';
+      renderComicPanels();
+    });
+    el.comicGrid.appendChild(card);
+  });
+
   if (appState.viewMode === 'focus') {
     el.comicGrid.classList.add('hidden');
     el.comicFocus.classList.remove('hidden');
@@ -263,16 +274,6 @@ function renderComicPanels() {
   } else {
     el.comicFocus.classList.add('hidden');
     el.comicGrid.classList.remove('hidden');
-    el.comicGrid.innerHTML = '';
-    result.panels.forEach((panel, idx) => {
-      const card = buildPanelElement(panel, appState.autoplayTimer !== null && idx === appState.focusIndex);
-      card.addEventListener('click', () => {
-        appState.focusIndex = idx;
-        appState.viewMode = 'focus';
-        renderComicPanels();
-      });
-      el.comicGrid.appendChild(card);
-    });
   }
 }
 

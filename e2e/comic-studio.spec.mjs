@@ -125,7 +125,8 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 15000 });
     await expect(page.locator('#comic-grid article')).toHaveCount(6);
 
-    // 9b. Test Kotlin + KGF movie adherence on live UI
+    // 9b. Switch back to Grid view & test Kotlin + KGF movie adherence on live UI
+    await page.click('#btn-view-grid');
     await page.selectOption('#select-spoken-lang', 'en');
     await page.click('button[data-format="movie_comic"]');
     await page.selectOption('#select-universe', 'kgf');
