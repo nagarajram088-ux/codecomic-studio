@@ -87,7 +87,7 @@ class DebugComicControllerTest {
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.detectedLanguage").value("python"))
-            .andExpect(jsonPath("$.panels.length()").value(4))
+            .andExpect(jsonPath("$.panels.length()").value(6))
             .andReturn();
 
         JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());

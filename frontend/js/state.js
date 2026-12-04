@@ -53,5 +53,6 @@ export const defaultPreferences = {
   preferredCodeLanguage: 'auto',
   storyFormat: 'anime_manga',
   favoriteGenre: 'shonen_battle',
+  storyUniverse: 'auto',
   displayName: 'Code Hero'
 };

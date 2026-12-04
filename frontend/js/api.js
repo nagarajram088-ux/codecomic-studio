@@ -59,10 +59,11 @@ export async function savePreferences(prefs) {
   });
 }
 
-export async function analyzeCode(payload) {
+export async function analyzeCode(payload, signal) {
   return requestJson('/api/v1/analyze', {
     method: 'POST',
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal
   });
 }
 

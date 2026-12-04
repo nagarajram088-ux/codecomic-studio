@@ -44,7 +44,9 @@ public class MultiLanguageDebugger {
         "for", "while", "int", "double", "float", "boolean", "true", "false", "null", "new",
         "import", "package", "def", "print", "len", "range", "none", "const", "let", "var",
         "function", "console", "log", "select", "from", "where", "delete", "update", "insert",
-        "into", "main", "args", "std", "cout", "endl", "include", "fmt", "func", "println"
+        "into", "main", "args", "std", "cout", "endl", "include", "fmt", "func", "println",
+        "java", "util", "lang", "io", "time", "math", "net", "system", "out", "err", "string", "override",
+        "push", "pop", "peek", "length", "size", "add", "get"
     );
 
     private final LanguageDetector languageDetector;
@@ -908,6 +910,10 @@ public class MultiLanguageDebugger {
     }
 
     private String inferConceptKey(String code, String language, List<CodeDiagnostic> diagnostics) {
+        if (code.matches("(?is).*\\b(Stack|push|pop|peek|LIFO)\\b.*")
+            && (code.contains("push(") || code.contains("pop(") || code.contains("Stack"))) {
+            return "stack_and_lifo";
+        }
         if (!diagnostics.isEmpty()) {
             String err = diagnostics.getFirst().errorType();
             if (err.contains("NullPointer") || err.contains("PanicRisk")) return "null_safety";

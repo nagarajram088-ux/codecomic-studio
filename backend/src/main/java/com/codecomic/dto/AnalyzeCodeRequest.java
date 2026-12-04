@@ -33,6 +33,12 @@ public record AnalyzeCodeRequest(
     )
     String favoriteGenre,
 
+    @Pattern(
+        regexp = "^(?i)(auto|baahubali|rrr|kgf|kalki|pushpa_jawan|three_idiots|avengers|matrix|interstellar|inception|naruto|onepiece|sololeveling|deathnote|demonslayer|aot)?$",
+        message = "Unsupported storyUniverse value."
+    )
+    String storyUniverse,
+
     Boolean generateAiArt,
     Boolean saveToHistory
 ) {
@@ -54,6 +60,10 @@ public record AnalyzeCodeRequest(
 
     public String normalizedGenre() {
         return (favoriteGenre == null || favoriteGenre.isBlank()) ? "shonen_battle" : favoriteGenre.trim().toLowerCase();
+    }
+
+    public String normalizedUniverse() {
+        return (storyUniverse == null || storyUniverse.isBlank()) ? "auto" : storyUniverse.trim().toLowerCase();
     }
 
     public boolean shouldGenerateAiArt() {

@@ -40,6 +40,7 @@ public class PreferenceController {
             codeLang,
             request.storyFormat() == null ? "anime_manga" : request.storyFormat().trim().toLowerCase(),
             request.favoriteGenre() == null ? "shonen_battle" : request.favoriteGenre().trim().toLowerCase(),
+            request.storyUniverse() == null || request.storyUniverse().isBlank() ? "auto" : request.storyUniverse().trim().toLowerCase(),
             request.displayName() == null || request.displayName().isBlank() ? "Code Hero" : request.displayName().trim()
         );
         return ResponseEntity.ok(persistenceService.savePreferences(sessionToken, normalized));

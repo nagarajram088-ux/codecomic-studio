@@ -172,6 +172,168 @@ body.theme-cinema .comic-panel-card {
 .resize-none { resize: none; }
 .border-slate-500\/20 { border-color: rgba(100, 116, 139, 0.2); }
 .border-slate-500\/25 { border-color: rgba(100, 116, 139, 0.25); }
+.shrink-0 { flex-shrink: 0; }
+.self-end { align-self: flex-end; }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.max-w-2xl { max-width: 42rem; }
+.bg-red-700 { background-color: #b91c1c; }
+.bg-emerald-700 { background-color: #047857; }
+.border-amber-300\/60 { border-color: rgba(252, 211, 77, 0.6); }
+.text-rose-700 { color: #be123c; }
+.text-amber-950 { color: #451a03; }
+.text-stone-900 { color: #1c1917; }
+.text-stone-700 { color: #44403c; }
+@media (min-width: 640px) {
+  .sm\:flex-row { flex-direction: row; }
+  .sm\:items-center { align-items: center; }
+  .sm\:self-center { align-self: center; }
+  .sm\:max-w-\[46\%\] { max-width: 46%; }
+  .sm\:max-w-\[42\%\] { max-width: 42%; }
+}
+@media (min-width: 768px) {
+  .md\:col-span-2 { grid-column: span 2 / span 2; }
+}
+
+/* Graphic-Novel 6-Panel Page Spread (Baahubali / Manga Poster Style) */
+.comic-page-sheet {
+  background: #14100d;
+  border: 4px solid #090706;
+  border-radius: 14px;
+  padding: 0.75rem;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+}
+
+.comic-spread-panel {
+  position: relative;
+  border: 3px solid #2b180b;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1a120d;
+  min-height: 265px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.comic-spread-panel.is-wide-banner {
+  min-height: 215px;
+}
+
+.comic-spread-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+.comic-bg-layer {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.comic-bg-layer svg,
+.comic-bg-layer img {
+  width: 100%;
+  height: 225px;
+  object-fit: cover;
+  display: block;
+  animation: comicKenBurns 9s ease-in-out infinite alternate;
+}
+
+@keyframes comicKenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.06) translate3d(-1%, -1%, 0); }
+}
+
+.comic-spread-panel.is-wide-banner .comic-bg-layer svg,
+.comic-spread-panel.is-wide-banner .comic-bg-layer img {
+  width: 100%;
+  height: 210px;
+}
+
+.comic-step-bar {
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(90deg, #1b1109, #2c1d10);
+  color: #fde68a;
+  border-bottom: 2px solid #d4a64a;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.parchment-box {
+  background: linear-gradient(135deg, #faecc8, #e6c681);
+  color: #1c1005;
+  border: 2px solid #2b180b;
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  box-shadow: 2px 3px 0 rgba(17, 12, 8, 0.85);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.parchment-scroll-finale {
+  background: linear-gradient(180deg, #fbf0d1 0%, #ead093 100%);
+  color: #1a0f04;
+  border: 3px solid #2b180b;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(146, 64, 14, 0.18);
+  text-align: center;
+}
+
+.speech-bubble-comic {
+  position: relative;
+  background: #fffdf8;
+  color: #110c08;
+  border: 2px solid #110c08;
+  border-radius: 16px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+.speech-bubble-comic::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 22px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid #110c08;
+}
+
+.comic-sfx-stamp {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #facc15;
+  text-shadow: -2px -2px 0 #110c08, 2px -2px 0 #110c08, -2px 2px 0 #110c08, 2px 2px 0 #110c08, 3px 4px 0 #991b1b;
+  transform: rotate(-7deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.comic-sfx-stamp.is-danger {
+  color: #f87171;
+  text-shadow: -2px -2px 0 #110c08, 2px -2px 0 #110c08, -2px 2px 0 #110c08, 2px 2px 0 #110c08, 3px 4px 0 #7f1d1d;
+}
+
+.comic-overlay-layer {
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: linear-gradient(180deg, rgba(17, 12, 8, 0.12) 0%, rgba(17, 12, 8, 0.86) 100%);
+}
 
 .comic-panel-card.is-highlighted {
   outline: 3px solid #f59e0b;

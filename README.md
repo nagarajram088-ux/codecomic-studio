@@ -4,8 +4,8 @@
 
 ## Features
 - **Any Programming Language Input:** Auto-detects or explicitly analyzes **Java** (real in-process `javax.tools.JavaCompiler`), **Python**, **JavaScript**, **TypeScript**, **C**, **C++**, **Go**, **Rust**, **SQL**, and generic code.
-- **Personalized Storyteller Onboarding:** Asks the user's preferred **explanation language** (English, Hindi, Japanese, Tamil, Telugu, Spanish, French, German), **code language**, **Anime/Manga vs. Movie Comic** format, and **genre** (*Shonen Battle*, *Cyberpunk Sci-Fi*, *Detective Noir*, *Fantasy Quest*, *Space Opera*, *Slice of Life*).
-- **Instant Comic & Manga Engine:** Generates a 4-panel visual story with crisp custom SVG artwork (`< 100ms`), code-line overlays, Before/After diffs, 1-click Apply Fix, Theater Focus Mode, Auto-Play, Web Speech narration, Shareable Links, and HTML Export.
+- **Personalized Storyteller Onboarding:** Asks the user's preferred **explanation language** (English, Hindi, Japanese, Tamil, Telugu, Spanish, French, German), **code language**, **Anime/Manga vs. Movie Comic** format, **mood**, and favorite **Movie / Anime Universe** (Indian Cinema: *Baahubali, RRR, KGF, Kalki 2898 AD, Pushpa/Jawan, 3 Idiots*; Hollywood: *Avengers, The Matrix, Interstellar, Inception*; Anime Legends: *Naruto, One Piece, Solo Leveling, Death Note, Demon Slayer, Attack on Titan*).
+- **Instant Animated 6-Panel Comic & Manga Spread Engine:** Generates a full 6-panel graphic-novel page spread (Wide Establishing Banner → 2x2 Action Panels → Finale Scroll Banner) with live animated SMIL/CSS SVG artwork (`< 100ms`), code-line overlays, Before/After diffs, 1-click Apply Fix, Theater Focus Mode, Auto-Play, Web Speech narration, Shareable Links, and HTML Export.
 - **Optional Gemini AI Upgrade:** Integrates the official **Google GenAI Java SDK (`com.google.genai:google-genai:2.6.0`)** with `gemini-4-hydrogen` and parallel `gemini-nano-banana-2.1` image generation when `GEMINI_API_KEY` (or BYOK session header) is configured.
 - **Supabase PostgreSQL Persistence:** Saves preferences and shareable debug comic runs with Row Level Security (RLS).
 

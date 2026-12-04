@@ -25,11 +25,13 @@ public class LocalizationService {
             Map.entry("narrator_climax", "Suddenly, %s strikes on line %d! Execution freezes unless the invariant is restored."),
             Map.entry("narrator_concept", "Core Concept — %s: %s"),
             Map.entry("narrator_victory", "With the guard applied, the logic flows cleanly from start to finish!"),
-            Map.entry("scene_1", "1. The Mission Begins"),
-            Map.entry("scene_2_clean", "2. Stress Test Passed"),
-            Map.entry("scene_2_bug", "2. %s Strikes!"),
-            Map.entry("scene_3", "3. Concept: %s"),
-            Map.entry("scene_4", "4. Clean Fix & Execution")
+            Map.entry("scene_1", "Opening Act: The Battlefield Strategy"),
+            Map.entry("scene_2_clean", "2. Execution Flow In Motion"),
+            Map.entry("scene_2_bug", "2. %s Strikes the Arena!"),
+            Map.entry("scene_3", "3. Deep Inspect: %s"),
+            Map.entry("scene_4", "4. Danger Trap vs. Clean Guard"),
+            Map.entry("scene_5", "5. Edge Cases & Recovery"),
+            Map.entry("scene_6", "Finale: Wisdom of Code")
         ),
         "hi", Map.ofEntries(
             Map.entry("setup_role", "कोड आर्किटेक्ट"),
@@ -46,7 +48,9 @@ public class LocalizationService {
             Map.entry("scene_2_clean", "2. स्ट्रेस टेस्ट सफल"),
             Map.entry("scene_2_bug", "2. %s का हमला!"),
             Map.entry("scene_3", "3. लॉजिक: %s"),
-            Map.entry("scene_4", "4. सही कोड और जीत")
+            Map.entry("scene_4", "4. ख़तरा बनाम सुरक्षा"),
+            Map.entry("scene_5", "5. सुधार और बचाव"),
+            Map.entry("scene_6", "अंतिम शिक्षा और जीत")
         ),
         "ja", Map.ofEntries(
             Map.entry("setup_role", "コード設計者"),
@@ -63,7 +67,9 @@ public class LocalizationService {
             Map.entry("scene_2_clean", "2. ストレステスト突破"),
             Map.entry("scene_2_bug", "2. %s 襲来！"),
             Map.entry("scene_3", "3. ロジック: %s"),
-            Map.entry("scene_4", "4. 完全修正・実行")
+            Map.entry("scene_4", "4. 限界突破 vs 防御"),
+            Map.entry("scene_5", "5. 回避と修正"),
+            Map.entry("scene_6", "終幕・ロジックの奥義")
         ),
         "ta", Map.ofEntries(
             Map.entry("setup_role", "குறியீட்டு சிற்பி"),
@@ -80,7 +86,9 @@ public class LocalizationService {
             Map.entry("scene_2_clean", "2. சோதனை வெற்றி"),
             Map.entry("scene_2_bug", "2. %s தாக்குதல்!"),
             Map.entry("scene_3", "3. தர்க்கம்: %s"),
-            Map.entry("scene_4", "4. தீர்வு மற்றும் வெற்றி")
+            Map.entry("scene_4", "4. ஆபத்து vs பாதுகாப்பு"),
+            Map.entry("scene_5", "5. தீர்வு மற்றும் வெற்றி"),
+            Map.entry("scene_6", "நிறைவு நீதி")
         ),
         "te", Map.ofEntries(
             Map.entry("setup_role", "కోడ్ శిల్పి"),
@@ -97,7 +105,9 @@ public class LocalizationService {
             Map.entry("scene_2_clean", "2. టెస్ట్ విజయం"),
             Map.entry("scene_2_bug", "2. %s దాడి!"),
             Map.entry("scene_3", "3. లాజిక్: %s"),
-            Map.entry("scene_4", "4. సరిదిద్దిన విజయం")
+            Map.entry("scene_4", "4. ప్రమాదం vs రక్షణ"),
+            Map.entry("scene_5", "5. సరిదిద్దిన విజయం"),
+            Map.entry("scene_6", "ముగింపు సందేశం")
         ),
         "es", Map.ofEntries(
             Map.entry("setup_role", "Arquitecto"),
@@ -114,7 +124,9 @@ public class LocalizationService {
             Map.entry("scene_2_clean", "2. Prueba Superada"),
             Map.entry("scene_2_bug", "2. ¡Ataca %s!"),
             Map.entry("scene_3", "3. Concepto: %s"),
-            Map.entry("scene_4", "4. Solución y Victoria")
+            Map.entry("scene_4", "4. Riesgo vs. Escudo"),
+            Map.entry("scene_5", "5. Solución y Victoria"),
+            Map.entry("scene_6", "Final: Moraleja del Código")
         ),
         "fr", Map.ofEntries(
             Map.entry("setup_role", "Architecte"),
@@ -131,7 +143,9 @@ public class LocalizationService {
             Map.entry("scene_2_clean", "2. Test Réussi"),
             Map.entry("scene_2_bug", "2. %s Frappe !"),
             Map.entry("scene_3", "3. Concept : %s"),
-            Map.entry("scene_4", "4. Correctif & Victoire")
+            Map.entry("scene_4", "4. Piège vs. Garde"),
+            Map.entry("scene_5", "5. Correctif & Victoire"),
+            Map.entry("scene_6", "Conclusion du Code")
         ),
         "de", Map.ofEntries(
             Map.entry("setup_role", "Code-Architekt"),
@@ -148,7 +162,9 @@ public class LocalizationService {
             Map.entry("scene_2_clean", "2. Stresstest Bestanden"),
             Map.entry("scene_2_bug", "2. %s Schlägt Zu!"),
             Map.entry("scene_3", "3. Konzept: %s"),
-            Map.entry("scene_4", "4. Sauberer Fix")
+            Map.entry("scene_4", "4. Gefahr vs. Schutz"),
+            Map.entry("scene_5", "5. Sauberer Fix"),
+            Map.entry("scene_6", "Finale & Lehre")
         )
     );
 
@@ -161,6 +177,56 @@ public class LocalizationService {
     public ConceptCopy conceptFor(String conceptKey, String spokenLanguage) {
         String lang = normalizeLang(spokenLanguage);
         return switch (conceptKey) {
+            case "stack_and_lifo" -> switch (lang) {
+                case "hi" -> new ConceptCopy(
+                    "स्टैक (LIFO — Last In, First Out)",
+                    "स्टैक Last-In First-Out नियम पर काम करता है: PUSH से ऊपर जोड़ा जाता है, POP से सबसे ऊपर का डेटा निकलता है, और PEEK से बिना निकाले शीर्ष को देखा जाता है। खाली स्टैक पर POP अंडरफ्लो लाता है।",
+                    "योद्धाओं की रक्षा के लिए एक के ऊपर एक सुनहरी ढालें सजाई जा रही हैं — सबसे ऊपर रखी ढाल सबसे पहले निकलेगी!",
+                    "खाली होने से पहले !stack.isEmpty() जांचें और क्षमता से अधिक PUSH न करें!"
+                );
+                case "ja" -> new ConceptCopy(
+                    "スタック構造 (LIFO — 後入れ先出し)",
+                    "スタックは一番上に積む PUSH、一番上から取り出す POP、見るだけの PEEK で動きます。満杯への PUSH は Stack Overflow、空での POP は Underflow を起こします。",
+                    "黄金の盾が戦場に高く積み上げられていく — 最後に積んだ盾が最初に戦場へ出る！",
+                    "POP/PEEK の前には必ず !stack.isEmpty() を確認しよう！"
+                );
+                case "ta" -> new ConceptCopy(
+                    "ஸ்டாக் (LIFO — கடைசியில் வந்தது முதலில் செல்லும்)",
+                    "PUSH மேலே சேர்க்கும், POP மேலிருப்பதை எடுக்கும், PEEK பார்க்க மட்டுமே செய்யும். காலி ஸ்டாக்கில் POP செய்தால் Underflow பிழை வரும்.",
+                    "போர்க்களத்தில் தங்கக் கேடயங்கள் ஒன்றின் மேல் ஒன்றாக அடுக்கப்படுகின்றன — மேலே உள்ள கேடயம் முதலில் எடுக்கப்படும்!",
+                    "POP/PEEK செய்யும் முன் !stack.isEmpty() எனச் சரிபார்க்கவும்!"
+                );
+                case "te" -> new ConceptCopy(
+                    "స్టాక్ (LIFO — చివరిగా పెట్టింది మొదట వస్తుంది)",
+                    "PUSH పైభాగాన చేర్చుతుంది, POP పైనుండి తీస్తుంది, PEEK చూడటానికి మాత్రమే. ఖాళీ స్టాక్‌పై POP చేస్తే Underflow ఎర్రర్ వస్తుంది.",
+                    "మహిష్మతి కోట రక్షణకు బంగారు డాలులు ఒకదానిపై ఒకటి పేర్చబడుతున్నాయి — చివరిగా పెట్టిన డాలు మొదట బయటకు వస్తుంది!",
+                    "POP/PEEK ముందు ఎల్లప్పుడూ !stack.isEmpty() చెక్ చేయండి!"
+                );
+                case "es" -> new ConceptCopy(
+                    "Pila Stack (LIFO — Último en Entrar, Primero en Salir)",
+                    "PUSH añade arriba, POP retira el elemento superior y PEEK lo inspecciona sin sacarlo. Desbordar causa Stack Overflow y sacar vacío causa Underflow.",
+                    "Los escudos dorados se apilan uno sobre otro: ¡el último en colocarse sale primero!",
+                    "Comprueba siempre !stack.isEmpty() antes de POP o PEEK."
+                );
+                case "fr" -> new ConceptCopy(
+                    "Pile Stack (LIFO — Dernier Entré, Premier Sorti)",
+                    "PUSH ajoute au sommet, POP retire le sommet et PEEK l'observe sans le retirer. Un débordement provoque un Overflow et une pile vide un Underflow.",
+                    "Les boucliers dorés s'empilent : le dernier posé au sommet sort toujours le premier !",
+                    "Vérifiez toujours !stack.isEmpty() avant POP ou PEEK."
+                );
+                case "de" -> new ConceptCopy(
+                    "Stack-Prinzip (LIFO — Last In, First Out)",
+                    "PUSH legt oben auf, POP nimmt das oberste Element und PEEK liest ohne Entfernen. Zu viel PUSH erzeugt Overflow, POP auf leerem Stack erzeugt Underflow.",
+                    "Goldene Schilde werden gestapelt: Der zuletzt aufgelegte Schild verlässt den Turm zuerst!",
+                    "Vor jedem POP oder PEEK immer !stack.isEmpty() prüfen."
+                );
+                default -> new ConceptCopy(
+                    "The Stack — LIFO (Last In, First Out)",
+                    "A Stack enforces Last-In, First-Out order: PUSH() places an item on top, POP() removes the topmost item, and PEEK() inspects without removing. Guard against Stack Overflow and Underflow on empty stacks.",
+                    "Golden battle shields are stacked high on the citadel ramparts — only the topmost shield can be reached!",
+                    "Always check !stack.isEmpty() before pop()/peek() and respect capacity limits!"
+                );
+            };
             case "null_safety" -> switch (lang) {
                 case "hi" -> new ConceptCopy(
                     "नल सेफ्टी और डिफेंसिव गार्ड",

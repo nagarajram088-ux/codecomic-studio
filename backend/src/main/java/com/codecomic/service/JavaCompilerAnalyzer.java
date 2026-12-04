@@ -39,7 +39,7 @@ public class JavaCompilerAnalyzer {
     private static final Logger log = LoggerFactory.getLogger(JavaCompilerAnalyzer.class);
     private static final int MAX_BRACE_DEPTH = 120;
     private static final int MAX_DIAGNOSTICS = 25;
-    private static final long COMPILE_TIMEOUT_SECONDS = 3;
+    private static final long COMPILE_TIMEOUT_SECONDS = 8;
 
     private static final Pattern PUBLIC_TOP_LEVEL_TYPE = Pattern.compile(
         "(?m)^\\s*public\\s+(?:final\\s+|abstract\\s+)?(?:class|interface|enum|record)\\s+([A-Za-z_][A-Za-z0-9_]*)"

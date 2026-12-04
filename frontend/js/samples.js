@@ -1,4 +1,19 @@
 export const CODE_SAMPLES = {
+  'stack-demo': {
+    language: 'java',
+    filename: 'MahishmatiStack.java',
+    code: `import java.util.Stack;
+
+public class MahishmatiStack {
+    public static void main(String[] args) {
+        Stack<String> shields = new Stack<>();
+        shields.push("Bronze Shield");
+        shields.push("Golden Lion Shield");
+        System.out.println("Peek top: " + shields.peek());
+        System.out.println("Pop LIFO: " + shields.pop());
+    }
+}`
+  },
   'java-npe': {
     language: 'java',
     filename: 'AuthService.java',

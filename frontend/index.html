@@ -95,14 +95,43 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <label for="select-genre" class="text-xs font-semibold uppercase tracking-wide opacity-75">Genre</label>
+        <label for="select-genre" class="text-xs font-semibold uppercase tracking-wide opacity-75">Mood</label>
         <select id="select-genre" class="studio-select min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium">
-          <option value="shonen_battle">Shonen Battle</option>
-          <option value="cyberpunk_scifi">Cyberpunk Sci-Fi</option>
-          <option value="detective_noir">Detective Noir</option>
-          <option value="fantasy_quest">Fantasy Quest</option>
-          <option value="space_opera">Space Opera</option>
-          <option value="slice_of_life">Slice of Life</option>
+          <option value="shonen_battle">Action / Battle</option>
+          <option value="cyberpunk_scifi">Cyberpunk / Sci-Fi</option>
+          <option value="detective_noir">Mystery / Noir</option>
+          <option value="fantasy_quest">Royal Epic / Fantasy</option>
+          <option value="space_opera">Space / Cosmic</option>
+          <option value="slice_of_life">Campus / Comedy</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="select-universe" class="text-xs font-semibold uppercase tracking-wide opacity-75">Movie / Anime</label>
+        <select id="select-universe" class="studio-select min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium">
+          <option value="auto">Auto-Mix (All Movies &amp; Anime)</option>
+          <optgroup label="Indian Cinema (Telugu / Hindi / Tamil / Kannada)">
+            <option value="baahubali">Baahubali (Mahishmati Epic)</option>
+            <option value="rrr">RRR (Fire &amp; Water Action)</option>
+            <option value="kgf">KGF (El Dorado Gold Noir)</option>
+            <option value="kalki">Kalki 2898 AD (Kashi Cyber)</option>
+            <option value="pushpa_jawan">Pushpa / Jawan (Mass Action)</option>
+            <option value="three_idiots">3 Idiots (Bollywood Campus)</option>
+          </optgroup>
+          <optgroup label="Hollywood Blockbusters">
+            <option value="avengers">Avengers / Iron Man</option>
+            <option value="matrix">The Matrix</option>
+            <option value="interstellar">Interstellar</option>
+            <option value="inception">Inception</option>
+          </optgroup>
+          <optgroup label="Anime &amp; Manga Legends">
+            <option value="naruto">Naruto Shippuden</option>
+            <option value="onepiece">One Piece</option>
+            <option value="sololeveling">Solo Leveling</option>
+            <option value="deathnote">Death Note</option>
+            <option value="demonslayer">Demon Slayer</option>
+            <option value="aot">Attack on Titan</option>
+          </optgroup>
         </select>
       </div>
     </div>
@@ -125,6 +154,7 @@
 
         <!-- Sample Presets -->
         <div class="flex flex-wrap gap-1.5" role="group" aria-label="Sample buggy code snippets">
+          <button type="button" data-sample="stack-demo" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Stack (LIFO Epic)</button>
           <button type="button" data-sample="java-npe" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Java NPE</button>
           <button type="button" data-sample="java-compile" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Java Syntax</button>
           <button type="button" data-sample="python-oob" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Python Bug</button>
@@ -284,7 +314,7 @@
           </div>
           <h3 class="text-lg font-bold mb-1">Ready to Turn Bugs Into Comics</h3>
           <p class="text-sm opacity-75 max-w-md mb-5">
-            Pick a sample on the left or paste any code block. CodeComic Studio analyzes the exact bug, explains the logic concept, and draws a 4-panel Anime Manga or Movie Comic in your preferred language.
+            Pick a sample on the left or paste any code block. CodeComic Studio analyzes the exact bug, explains the logic concept, and draws a 6-panel illustrated Anime/Manga or Movie Comic page spread in your preferred language.
           </p>
           <button id="btn-quick-demo" type="button" class="studio-btn-primary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-bold">
             Run Instant Demo Comic
@@ -309,8 +339,8 @@
           <p id="concept-explanation" class="text-sm mt-1 leading-relaxed"></p>
         </div>
 
-        <!-- 4-Panel Comic Grid -->
-        <div id="comic-grid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <!-- 6-Panel Graphic Novel Spread Grid -->
+        <div id="comic-grid" class="hidden comic-page-sheet grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
         <!-- Single-Panel Focus Reader -->
         <div id="comic-focus" class="hidden flex flex-col gap-3">
@@ -396,16 +426,46 @@
           </div>
         </div>
 
-        <div>
-          <label for="modal-genre" class="block text-xs font-bold uppercase tracking-wide mb-1">Favorite Genre / Vibe</label>
-          <select id="modal-genre" class="studio-select w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm">
-            <option value="shonen_battle">Shonen Battle (Action &amp; Rivalries)</option>
-            <option value="cyberpunk_scifi">Cyberpunk Sci-Fi (Neon &amp; Hackers)</option>
-            <option value="detective_noir">Detective Noir (Clues &amp; Mysteries)</option>
-            <option value="fantasy_quest">Fantasy Quest (Magic &amp; Guilds)</option>
-            <option value="space_opera">Space Opera (Starships &amp; Warp Cores)</option>
-            <option value="slice_of_life">Slice of Life (Campus &amp; Clubs)</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-genre" class="block text-xs font-bold uppercase tracking-wide mb-1">Story Mood / Genre</label>
+            <select id="modal-genre" class="studio-select w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm">
+              <option value="shonen_battle">Action / Battle</option>
+              <option value="cyberpunk_scifi">Cyberpunk / Sci-Fi</option>
+              <option value="detective_noir">Mystery / Noir</option>
+              <option value="fantasy_quest">Royal Epic / Fantasy</option>
+              <option value="space_opera">Space / Cosmic</option>
+              <option value="slice_of_life">Campus / Comedy</option>
+            </select>
+          </div>
+          <div>
+            <label for="modal-universe" class="block text-xs font-bold uppercase tracking-wide mb-1">Favorite Movie or Anime</label>
+            <select id="modal-universe" class="studio-select w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm">
+              <option value="auto">Auto-Mix (All Indian, Hollywood &amp; Anime)</option>
+              <optgroup label="Indian Cinema">
+                <option value="baahubali">Baahubali</option>
+                <option value="rrr">RRR</option>
+                <option value="kgf">KGF</option>
+                <option value="kalki">Kalki 2898 AD</option>
+                <option value="pushpa_jawan">Pushpa / Jawan</option>
+                <option value="three_idiots">3 Idiots</option>
+              </optgroup>
+              <optgroup label="Hollywood">
+                <option value="avengers">Avengers / Iron Man</option>
+                <option value="matrix">The Matrix</option>
+                <option value="interstellar">Interstellar</option>
+                <option value="inception">Inception</option>
+              </optgroup>
+              <optgroup label="Anime &amp; Manga">
+                <option value="naruto">Naruto Shippuden</option>
+                <option value="onepiece">One Piece</option>
+                <option value="sololeveling">Solo Leveling</option>
+                <option value="deathnote">Death Note</option>
+                <option value="demonslayer">Demon Slayer</option>
+                <option value="aot">Attack on Titan</option>
+              </optgroup>
+            </select>
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">

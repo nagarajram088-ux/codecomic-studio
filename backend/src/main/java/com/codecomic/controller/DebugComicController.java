@@ -89,6 +89,25 @@ public class DebugComicController {
                 Map.of("id", "fantasy_quest", "label", "Fantasy Quest"),
                 Map.of("id", "space_opera", "label", "Space Opera"),
                 Map.of("id", "slice_of_life", "label", "Slice of Life")
+            ),
+            "universes", List.of(
+                Map.of("id", "auto", "category", "auto", "label", "Auto-Match Across All Movies & Anime"),
+                Map.of("id", "baahubali", "category", "indian_cinema", "label", "Baahubali (Mahishmati Epic)"),
+                Map.of("id", "rrr", "category", "indian_cinema", "label", "RRR (Fire & Water Action)"),
+                Map.of("id", "kgf", "category", "indian_cinema", "label", "KGF (El Dorado Gold Noir)"),
+                Map.of("id", "kalki", "category", "indian_cinema", "label", "Kalki 2898 AD (Kashi Cyber Sci-Fi)"),
+                Map.of("id", "pushpa_jawan", "category", "indian_cinema", "label", "Pushpa / Jawan (Indian Mass Thriller)"),
+                Map.of("id", "three_idiots", "category", "indian_cinema", "label", "3 Idiots (Bollywood Campus Comedy)"),
+                Map.of("id", "avengers", "category", "hollywood", "label", "Avengers / Iron Man (Hollywood MCU)"),
+                Map.of("id", "matrix", "category", "hollywood", "label", "The Matrix (Hollywood Cyberpunk)"),
+                Map.of("id", "interstellar", "category", "hollywood", "label", "Interstellar (Hollywood Space)"),
+                Map.of("id", "inception", "category", "hollywood", "label", "Inception (Hollywood Thriller)"),
+                Map.of("id", "naruto", "category", "anime", "label", "Naruto Shippuden (Anime)"),
+                Map.of("id", "onepiece", "category", "anime", "label", "One Piece (Anime)"),
+                Map.of("id", "sololeveling", "category", "anime", "label", "Solo Leveling (Anime / Manhwa)"),
+                Map.of("id", "deathnote", "category", "anime", "label", "Death Note (Anime Thriller)"),
+                Map.of("id", "demonslayer", "category", "anime", "label", "Demon Slayer (Anime)"),
+                Map.of("id", "aot", "category", "anime", "label", "Attack on Titan (Anime)")
             )
         ));
     }
@@ -103,10 +122,14 @@ public class DebugComicController {
         String spokenLang = request.normalizedSpokenLanguage();
         String storyFormat = request.normalizedStoryFormat();
         String genre = request.normalizedGenre();
+        String requestedUniverse = request.normalizedUniverse();
 
         DebugAnalysisResult base = debugger.analyze(request.code(), request.normalizedCodeLanguage(), spokenLang);
-        List<ComicPanelDto> panels = storyboardEngine.buildPanels(base, spokenLang, storyFormat, genre);
-        String comicTitle = storyboardEngine.buildComicTitle(base, storyFormat, genre);
+        String resolvedUniverse = storyboardEngine.resolveUniverse(
+            base, "movie_comic".equals(storyFormat), genre, requestedUniverse
+        );
+        List<ComicPanelDto> panels = storyboardEngine.buildPanels(base, spokenLang, storyFormat, genre, resolvedUniverse);
+        String comicTitle = storyboardEngine.buildComicTitle(base, storyFormat, genre, resolvedUniverse);
         String errorSummary = base.errorSummary();
         String fixedCode = base.fixedCode();
         String conceptTitle = base.logicConceptTitle();
@@ -117,7 +140,7 @@ public class DebugComicController {
 
         if (geminiAiService.isConfigured(requestApiKey)) {
             GeminiAiService.AiEnhancement ai = geminiAiService.enhanceDebuggingAndStory(
-                request.code(), base, spokenLang, storyFormat, genre, requestApiKey
+                request.code(), base, spokenLang, storyFormat, genre + " / " + resolvedUniverse, requestApiKey
             );
             if (ai != null) {
                 aiPowered = true;
@@ -126,7 +149,7 @@ public class DebugComicController {
                 conceptTitle = blankFallback(ai.logicConceptTitle(), conceptTitle);
                 conceptExplanation = blankFallback(ai.logicConceptExplanation(), conceptExplanation);
                 comicTitle = blankFallback(ai.comicTitle(), comicTitle);
-                panels = mergeAiPanels(panels, ai.panels(), storyFormat, genre, base);
+                panels = mergeAiPanels(panels, ai.panels(), storyFormat, genre, resolvedUniverse, base);
             }
             if (request.shouldGenerateAiArt()) {
                 panels = geminiAiService.generatePanelArtworkInParallel(panels, requestApiKey);
@@ -145,6 +168,7 @@ public class DebugComicController {
             spokenLang,
             storyFormat,
             genre,
+            resolvedUniverse,
             base.primaryErrorType(),
             base.severity(),
             errorSummary,
@@ -155,7 +179,7 @@ public class DebugComicController {
             conceptTitle,
             conceptExplanation,
             comicTitle,
-            "movie_comic".equals(storyFormat) ? "Widescreen Cinema Storyboard" : "4-Koma Manga Edition",
+            "movie_comic".equals(storyFormat) ? "6-Panel Cinema Spread" : "6-Panel Manga Spread",
             panels,
             aiPowered,
             aiArtworkGenerated,
@@ -204,6 +228,7 @@ public class DebugComicController {
         List<GeminiAiService.AiPanelCopy> aiPanels,
         String storyFormat,
         String genre,
+        String universe,
         DebugAnalysisResult analysis
     ) {
         List<ComicPanelDto> merged = new ArrayList<>(basePanels.size());
@@ -217,7 +242,7 @@ public class DebugComicController {
             String sfx = blankFallback(ai.sfxText(), base.sfxText());
             String charName = blankFallback(ai.characterName(), base.characterName());
             String updatedSvg = svgRenderer.renderPanelSvg(
-                base.panelNumber(), storyFormat, genre, analysis.primaryErrorType(),
+                base.panelNumber(), storyFormat, genre, universe, analysis.primaryErrorType(),
                 sfx, charName, base.codeOverlay(), analysis.severity()
             );
             merged.add(new ComicPanelDto(

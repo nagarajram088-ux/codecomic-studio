@@ -30,7 +30,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
 
     await expect(modal).toBeHidden();
     await expect(page.locator('body')).toHaveClass(/theme-cinema/);
-    await expect(page.locator('#comic-edition-tag')).toContainText('Widescreen Cinema');
+    await expect(page.locator('#comic-edition-tag')).toContainText('6-Panel Cinema');
 
     // Reload verifies local + backend preference persistence without re-prompting onboarding
     await page.reload({ waitUntil: 'networkidle' });
@@ -42,11 +42,24 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.click('button[data-format="anime_manga"]');
     await expect(page.locator('body')).toHaveClass(/theme-manga/);
 
+    // Test epic Stack LIFO sample (6-panel comic page spread) & universe switching (Naruto + RRR + Avengers)
+    await page.selectOption('#select-universe', 'naruto');
+    await page.click('button[data-sample="stack-demo"]');
+    await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#comic-grid article')).toHaveCount(6);
+    await expect(page.locator('#comic-grid')).toContainText('Naruto Uzumaki');
+    expect(await page.locator('#comic-grid svg animate, #comic-grid svg animateTransform').count()).toBeGreaterThan(0);
+
+    await page.selectOption('#select-universe', 'rrr');
+    await expect(page.locator('#comic-grid')).toContainText('Alluri Raju', { timeout: 10000 });
+
+    await page.selectOption('#select-universe', 'auto');
+
     // 2. Test Java NPE & String == sample
     await page.click('button[data-sample="java-npe"]');
     await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('#detected-lang-badge')).toHaveText('JAVA');
-    await expect(page.locator('#comic-grid article')).toHaveCount(4);
+    await expect(page.locator('#comic-grid article')).toHaveCount(6);
     await expect(page.locator('#fixed-code-view')).toContainText('.equals(');
 
     // Verify Diff tab & Apply Fix button
@@ -59,7 +72,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     // 3. Test Real Java Compiler Compile-Error sample
     await page.click('button[data-sample="java-compile"]');
     await expect(page.locator('#severity-badge')).toHaveText(/Compile Error/i);
-    await expect(page.locator('#comic-grid article')).toHaveCount(4);
+    await expect(page.locator('#comic-grid article')).toHaveCount(6);
 
     // 4. Test Python Off-By-One & Missing Colon
     await page.click('button[data-sample="python-oob"]');
@@ -84,11 +97,11 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     // 7. Test Theater Focus Reader + Next/Prev Navigation
     await page.click('#btn-view-focus');
     await expect(page.locator('#comic-focus')).toBeVisible();
-    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 4');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 6');
     await page.click('#btn-next-panel');
-    await expect(page.locator('#focus-counter')).toHaveText('Panel 2 / 4');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 2 / 6');
     await page.click('#btn-prev-panel');
-    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 4');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 6');
 
     // 8. Test History Drawer & Load + Delete Roundtrip
     await page.click('#btn-open-history');
@@ -110,7 +123,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.selectOption('#select-spoken-lang', 'ta');
     await page.click('#btn-analyze');
     await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 10000 });
-    await expect(page.locator('#comic-grid article')).toHaveCount(4);
+    await expect(page.locator('#comic-grid article')).toHaveCount(6);
 
     // 10. Test Mobile Responsiveness at 375px (zero horizontal overflow)
     await page.setViewportSize({ width: 375, height: 812 });

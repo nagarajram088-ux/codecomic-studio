@@ -123,7 +123,7 @@ public class SupabasePersistenceService {
         if (enabled) {
             try {
                 String body = objectMapper.writeValueAsString(Map.of("p_session_token", tokenHash));
-                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/get_user_preferences")
+                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/get_user_preferences_v2")
                     .POST(HttpRequest.BodyPublishers.ofString(body))
                     .build();
                 HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
@@ -136,6 +136,7 @@ public class SupabasePersistenceService {
                             n.path("preferred_code_language").asText("auto"),
                             n.path("story_format").asText("anime_manga"),
                             n.path("favorite_genre").asText("shonen_battle"),
+                            n.path("story_universe").asText("auto"),
                             n.path("display_name").asText("Code Hero")
                         );
                         cachePreference(tokenHash, dto);
@@ -163,9 +164,10 @@ public class SupabasePersistenceService {
                 payload.put("p_preferred_code_language", prefs.preferredCodeLanguage());
                 payload.put("p_story_format", prefs.storyFormat());
                 payload.put("p_favorite_genre", prefs.favoriteGenre());
+                payload.put("p_story_universe", prefs.storyUniverse() == null ? "auto" : prefs.storyUniverse());
                 payload.put("p_display_name", prefs.displayName());
 
-                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/upsert_user_preferences")
+                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/upsert_user_preferences_v2")
                     .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
                     .build();
                 HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
@@ -198,6 +200,7 @@ public class SupabasePersistenceService {
                 payload.put("p_spoken_language", run.spokenLanguage());
                 payload.put("p_story_format", run.storyFormat());
                 payload.put("p_favorite_genre", run.favoriteGenre());
+                payload.put("p_story_universe", run.storyUniverse() == null ? "auto" : run.storyUniverse());
                 payload.put("p_code_snippet", run.originalCode());
                 payload.put("p_error_type", run.errorType());
                 payload.put("p_severity", run.severity());
@@ -211,7 +214,7 @@ public class SupabasePersistenceService {
                 payload.put("p_latency_ms", run.latencyMs());
                 payload.put("p_is_public", true);
 
-                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/save_comic_run")
+                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/save_comic_run_v2")
                     .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
                     .build();
                 HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
@@ -294,7 +297,7 @@ public class SupabasePersistenceService {
         if (enabled) {
             try {
                 Map<String, Object> payload = Map.of("p_slug", shareSlug.trim());
-                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/get_public_comic_by_slug")
+                HttpRequest req = baseRpcRequest(supabaseUrl + "/rest/v1/rpc/get_public_comic_by_slug_v2")
                     .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
                     .build();
                 HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
@@ -304,6 +307,7 @@ public class SupabasePersistenceService {
                         JsonNode n = arr.get(0);
                         String storyFormat = n.path("story_format").asText("anime_manga");
                         String genre = n.path("favorite_genre").asText("shonen_battle");
+                        String universe = n.path("story_universe").asText("auto");
                         String errorType = n.path("error_type").asText("CleanCode");
                         String severity = n.path("severity").asText("CLEAN");
 
@@ -311,7 +315,7 @@ public class SupabasePersistenceService {
                             ? objectMapper.convertValue(n.path("panels_json"), new TypeReference<List<ComicPanelDto>>() {})
                             : List.of();
                         List<ComicPanelDto> sanitizedPanels = sanitizeAndReRenderPanels(
-                            rawPanels, storyFormat, genre, errorType, severity
+                            rawPanels, storyFormat, genre, universe, errorType, severity
                         );
 
                         List<CodeDiagnostic> diagnostics = n.hasNonNull("diagnostics_json") && n.path("diagnostics_json").isArray()
@@ -330,6 +334,7 @@ public class SupabasePersistenceService {
                             n.path("spoken_language").asText(),
                             storyFormat,
                             genre,
+                            universe,
                             errorType,
                             severity,
                             n.path("error_summary").asText(),
@@ -340,7 +345,7 @@ public class SupabasePersistenceService {
                             conceptParts.length > 0 ? conceptParts[0] : "Code Logic",
                             conceptParts.length > 1 ? conceptParts[1] : conceptRaw,
                             n.path("comic_title").asText(),
-                            "movie_comic".equals(storyFormat) ? "Widescreen Cinema Storyboard" : "4-Koma Manga Edition",
+                            "movie_comic".equals(storyFormat) ? "6-Panel Cinema Spread" : "6-Panel Manga Spread",
                             sanitizedPanels,
                             n.path("ai_powered").asBoolean(false),
                             hasAiImage,
@@ -426,6 +431,7 @@ public class SupabasePersistenceService {
         List<ComicPanelDto> panels,
         String storyFormat,
         String favoriteGenre,
+        String storyUniverse,
         String errorType,
         String severity
     ) {
@@ -439,6 +445,7 @@ public class SupabasePersistenceService {
                 panelNum,
                 storyFormat,
                 favoriteGenre,
+                storyUniverse,
                 errorType,
                 p.sfxText(),
                 p.characterName(),
@@ -486,7 +493,7 @@ public class SupabasePersistenceService {
             .toList();
         return new AnalyzeCodeResponse(
             run.id(), run.shareSlug(), run.detectedLanguage(), run.spokenLanguage(),
-            run.storyFormat(), run.favoriteGenre(), run.errorType(), run.severity(),
+            run.storyFormat(), run.favoriteGenre(), run.storyUniverse(), run.errorType(), run.severity(),
             run.errorSummary(), run.diagnostics(), run.originalCode(), run.fixedCode(),
             run.logicConceptKey(), run.logicConceptTitle(), run.logicConceptExplanation(),
             run.comicTitle(), run.comicSubtitle(), compactPanels, run.aiPowered(),

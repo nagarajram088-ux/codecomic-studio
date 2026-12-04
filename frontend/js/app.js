@@ -39,7 +39,9 @@ const appState = {
   viewMode: 'grid',
   focusIndex: 0,
   autoplayTimer: null,
-  isBusy: false
+  isBusy: false,
+  abortController: null,
+  requestSeq: 0
 };
 
 const el = {
@@ -50,6 +52,7 @@ const el = {
   selectSpoken: document.getElementById('select-spoken-lang'),
   selectCode: document.getElementById('select-code-lang'),
   selectGenre: document.getElementById('select-genre'),
+  selectUniverse: document.getElementById('select-universe'),
   formatButtons: document.querySelectorAll('.format-pill'),
   codeInput: document.getElementById('code-input'),
   lineNumbers: document.getElementById('line-numbers'),
@@ -107,6 +110,7 @@ const el = {
   modalSpokenLang: document.getElementById('modal-spoken-lang'),
   modalCodeLang: document.getElementById('modal-code-lang'),
   modalGenre: document.getElementById('modal-genre'),
+  modalUniverse: document.getElementById('modal-universe'),
   settingsModal: document.getElementById('settings-modal'),
   settingsForm: document.getElementById('settings-form'),
   btnOpenSettings: document.getElementById('btn-open-settings'),
@@ -144,6 +148,9 @@ function applyPreferencesToUi(prefs) {
   el.selectSpoken.value = appState.prefs.spokenLanguage;
   el.selectCode.value = appState.prefs.preferredCodeLanguage;
   el.selectGenre.value = appState.prefs.favoriteGenre;
+  if (el.selectUniverse) {
+    el.selectUniverse.value = appState.prefs.storyUniverse || 'auto';
+  }
 
   el.formatButtons.forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.format === appState.prefs.storyFormat);
@@ -151,7 +158,7 @@ function applyPreferencesToUi(prefs) {
 
   const formatLabel = isMovie ? 'Movie Comic' : 'Anime/Manga';
   el.activeProfilePill.textContent = `${formatLabel} • ${appState.prefs.spokenLanguage.toUpperCase()}`;
-  el.comicEditionTag.textContent = isMovie ? 'Widescreen Cinema Storyboard' : '4-Koma Manga Edition';
+  el.comicEditionTag.textContent = isMovie ? '6-Panel Cinema Spread' : '6-Panel Manga Spread';
 }
 
 async function persistPreferences(prefs) {
@@ -265,15 +272,19 @@ function renderComicPanels() {
 }
 
 async function runAnalyze() {
-  if (appState.isBusy) {
-    return;
-  }
   const code = el.codeInput.value;
   if (!code.trim()) {
     showToast('Please paste a code snippet or click a sample first.');
     el.codeInput.focus();
     return;
   }
+
+  if (appState.abortController) {
+    appState.abortController.abort();
+  }
+  const controller = new AbortController();
+  appState.abortController = controller;
+  const seq = ++appState.requestSeq;
 
   setLoadingState(true);
   try {
@@ -283,12 +294,17 @@ async function runAnalyze() {
       spokenLanguage: appState.prefs.spokenLanguage,
       storyFormat: appState.prefs.storyFormat,
       favoriteGenre: appState.prefs.favoriteGenre,
+      storyUniverse: appState.prefs.storyUniverse || 'auto',
       generateAiArt: el.chkAiArt.checked,
       saveToHistory: true
-    });
+    }, controller.signal);
+    if (seq !== appState.requestSeq) return;
     renderAnalysisResult(result);
     refreshHistoryCount();
   } catch (err) {
+    if (err.name === 'AbortError' || seq !== appState.requestSeq) {
+      return;
+    }
     appState.currentResult = null;
     el.diagLoading.classList.add('hidden');
     el.comicLoading.classList.add('hidden');
@@ -298,9 +314,12 @@ async function runAnalyze() {
     el.btnShareComic.classList.add('hidden');
     el.btnExportComic.classList.add('hidden');
   } finally {
-    appState.isBusy = false;
-    el.btnAnalyze.disabled = false;
-    el.analyzeBtnLabel.textContent = 'Debug & Generate Comic';
+    if (seq === appState.requestSeq) {
+      appState.isBusy = false;
+      appState.abortController = null;
+      el.btnAnalyze.disabled = false;
+      el.analyzeBtnLabel.textContent = 'Debug & Generate Comic';
+    }
   }
 }
 
@@ -491,6 +510,13 @@ function wireEvents() {
     if (appState.currentResult) runAnalyze();
   });
 
+  if (el.selectUniverse) {
+    el.selectUniverse.addEventListener('change', () => {
+      persistPreferences({ ...appState.prefs, storyUniverse: el.selectUniverse.value });
+      if (appState.currentResult) runAnalyze();
+    });
+  }
+
   el.formatButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       persistPreferences({ ...appState.prefs, storyFormat: btn.dataset.format });
@@ -588,6 +614,9 @@ function wireEvents() {
     el.modalSpokenLang.value = appState.prefs.spokenLanguage;
     el.modalCodeLang.value = appState.prefs.preferredCodeLanguage;
     el.modalGenre.value = appState.prefs.favoriteGenre;
+    if (el.modalUniverse) {
+      el.modalUniverse.value = appState.prefs.storyUniverse || 'auto';
+    }
     el.onboardingForm.querySelectorAll('input[name="storyFormat"]').forEach((radio) => {
       radio.checked = radio.value === appState.prefs.storyFormat;
     });
@@ -604,7 +633,8 @@ function wireEvents() {
       spokenLanguage: el.modalSpokenLang.value,
       preferredCodeLanguage: el.modalCodeLang.value,
       storyFormat: chosenFormat,
-      favoriteGenre: el.modalGenre.value
+      favoriteGenre: el.modalGenre.value,
+      storyUniverse: el.modalUniverse ? el.modalUniverse.value : (appState.prefs.storyUniverse || 'auto')
     });
     closeModal(el.onboardingModal);
     showToast('Studio preferences saved!');

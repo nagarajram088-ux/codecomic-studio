@@ -1,7 +1,10 @@
 const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const ALLOWED_SVG_TAGS = new Set([
-  'svg', 'defs', 'linearGradient', 'stop', 'pattern', 'g', 'rect',
-  'circle', 'ellipse', 'line', 'polygon', 'polyline', 'path', 'text'
+  'svg', 'defs', 'linearGradient', 'radialGradient', 'stop', 'pattern', 'g', 'rect',
+  'circle', 'ellipse', 'line', 'polygon', 'polyline', 'path', 'text', 'animate', 'animateTransform'
+]);
+const ALLOWED_ANIMATE_ATTRS = new Set([
+  'transform', 'opacity', 'r', 'cx', 'cy', 'x', 'y', 'stroke-dashoffset'
 ]);
 
 export function escapeHtml(str) {
@@ -51,6 +54,10 @@ function sanitizeSvgToDocumentFragment(svgText) {
           child.removeAttribute(attr.name);
         } else if (val.toLowerCase().includes('javascript:')) {
           child.removeAttribute(attr.name);
+        } else if ((child.tagName === 'animate' || child.tagName === 'animateTransform')
+          && name === 'attributename' && !ALLOWED_ANIMATE_ATTRS.has(val)) {
+          child.remove();
+          break;
         }
       }
       cleanNode(child);
@@ -110,26 +117,9 @@ export function renderDiagnosticsList(container, diagnostics) {
   }
 }
 
-export function buildPanelElement(panel, isFocused = false) {
-  const card = document.createElement('article');
-  card.className = `comic-panel flex flex-col${isFocused ? ' ring-4 ring-rose-500' : ''}`;
-  card.tabIndex = 0;
-
-  const header = document.createElement('div');
-  header.className = 'px-3 py-2 border-b border-slate-500/25 flex flex-col gap-0.5 text-xs bg-slate-900/5';
-
-  const leftTag = document.createElement('span');
-  leftTag.className = 'font-mono text-[11px] font-bold uppercase tracking-wider opacity-75 truncate';
-  leftTag.textContent = `${panel.chapterLabel} · ${panel.shotType}`;
-
-  const sceneTitle = document.createElement('span');
-  sceneTitle.className = 'font-bold text-xs sm:text-sm truncate';
-  sceneTitle.textContent = panel.sceneTitle;
-
-  header.append(leftTag, sceneTitle);
-
+function createArtLayer(panel) {
   const artContainer = document.createElement('div');
-  artContainer.className = 'comic-art-frame bg-slate-950';
+  artContainer.className = 'comic-bg-layer';
   if (isSafeImageDataUrl(panel.aiImageDataUrl)) {
     const img = document.createElement('img');
     img.src = panel.aiImageDataUrl;
@@ -142,29 +132,133 @@ export function buildPanelElement(panel, isFocused = false) {
       artContainer.appendChild(document.importNode(sanitizedSvg, true));
     }
   }
+  return artContainer;
+}
 
-  const body = document.createElement('div');
-  body.className = 'p-3 space-y-2 flex-1 flex flex-col justify-between';
+export function buildPanelElement(panel, isFocused = false) {
+  const num = Number(panel.panelNumber || 1);
+  const isWide = num === 1 || num === 6;
 
-  const bubble = document.createElement('div');
-  bubble.className = 'speech-bubble text-xs sm:text-sm';
+  const card = document.createElement('article');
+  card.className = `comic-spread-panel${isWide ? ' md:col-span-2 is-wide-banner' : ''}${isFocused ? ' ring-4 ring-rose-500' : ''}`;
+  card.tabIndex = 0;
 
-  const speaker = document.createElement('div');
-  speaker.className = 'text-[11px] font-bold uppercase tracking-wide text-rose-600 mb-0.5';
-  speaker.textContent = `${panel.characterName} (${panel.characterRole})`;
+  // Numbered Top Header Bar (Panels 2..5 in graphic-novel spread; subtle banner bar on 1 & 6)
+  if (!isWide) {
+    const stepBar = document.createElement('div');
+    stepBar.className = 'comic-step-bar flex items-center justify-between gap-2';
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'truncate';
+    titleSpan.textContent = panel.sceneTitle;
+    const tagSpan = document.createElement('span');
+    tagSpan.className = 'text-[10px] font-mono opacity-80 shrink-0';
+    tagSpan.textContent = panel.chapterLabel;
+    stepBar.append(titleSpan, tagSpan);
+    card.appendChild(stepBar);
+  }
 
-  const line = document.createElement('p');
-  line.className = 'font-medium leading-snug';
-  line.textContent = panel.dialogue;
+  // Visual Scene Art Layer (SVG or AI Nano Banana art)
+  const artWrapper = document.createElement('div');
+  artWrapper.className = 'relative flex-1 flex flex-col justify-between';
+  const bgArt = createArtLayer(panel);
+  artWrapper.appendChild(bgArt);
 
-  bubble.append(speaker, line);
+  // Comic Dialogue, Parchment Narration & SFX Overlay Layer
+  const overlay = document.createElement('div');
+  overlay.className = 'comic-overlay-layer';
 
-  const caption = document.createElement('p');
-  caption.className = 'text-xs opacity-80 leading-relaxed border-l-2 border-amber-500 pl-2';
-  caption.textContent = panel.narratorCaption;
+  if (num === 1) {
+    // Wide Opening Act: Top-left parchment box + character speech bubble + SFX burst
+    const topFlex = document.createElement('div');
+    topFlex.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2';
 
-  body.append(bubble, caption);
-  card.append(header, artContainer, body);
+    const parchment = document.createElement('div');
+    parchment.className = 'parchment-box sm:max-w-[46%]';
+    parchment.textContent = panel.narratorCaption;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'speech-bubble-comic sm:max-w-[42%]';
+    const spk = document.createElement('strong');
+    spk.className = 'block text-[10px] uppercase tracking-wider text-rose-700 mb-0.5';
+    spk.textContent = `${panel.characterName} (${panel.characterRole})`;
+    const txt = document.createElement('span');
+    txt.textContent = panel.dialogue;
+    bubble.append(spk, txt);
+
+    const sfx = document.createElement('div');
+    sfx.className = 'comic-sfx-stamp shrink-0 self-end sm:self-center px-1';
+    sfx.textContent = panel.sfxText;
+
+    topFlex.append(parchment, bubble, sfx);
+    overlay.appendChild(topFlex);
+  } else if (num === 6) {
+    // Wide Finale Banner: Centered ornate parchment scroll summarizing the golden CS principle
+    const finaleWrap = document.createElement('div');
+    finaleWrap.className = 'flex flex-col sm:flex-row items-center justify-center gap-3 px-2 py-1';
+
+    const scrollBox = document.createElement('div');
+    scrollBox.className = 'parchment-scroll-finale max-w-2xl';
+    const scrollTitle = document.createElement('div');
+    scrollTitle.className = 'font-display text-lg sm:text-xl tracking-wide text-amber-950 mb-0.5';
+    scrollTitle.textContent = panel.sceneTitle;
+    const scrollMoral = document.createElement('p');
+    scrollMoral.className = 'text-xs sm:text-sm font-bold leading-snug text-stone-900';
+    scrollMoral.textContent = panel.dialogue;
+    const scrollSub = document.createElement('p');
+    scrollSub.className = 'text-[11px] font-medium text-stone-700 mt-1';
+    scrollSub.textContent = panel.narratorCaption;
+    scrollBox.append(scrollTitle, scrollMoral, scrollSub);
+
+    const sfx = document.createElement('div');
+    sfx.className = 'comic-sfx-stamp shrink-0';
+    sfx.textContent = panel.sfxText;
+
+    finaleWrap.append(scrollBox, sfx);
+    overlay.appendChild(finaleWrap);
+  } else {
+    // Middle 2x2 Action Panels (Panels 2..5)
+    const midTop = document.createElement('div');
+    midTop.className = 'flex items-start justify-between gap-2';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'speech-bubble-comic flex-1';
+    const spk = document.createElement('strong');
+    spk.className = 'block text-[10px] uppercase tracking-wider text-rose-700 mb-0.5';
+    spk.textContent = `${panel.characterName} • ${panel.characterRole}`;
+    const line = document.createElement('span');
+    line.textContent = panel.dialogue;
+    bubble.append(spk, line);
+
+    const sfx = document.createElement('div');
+    sfx.className = `comic-sfx-stamp shrink-0 pt-1${num === 5 || num === 3 ? ' is-danger' : ''}`;
+    sfx.textContent = panel.sfxText;
+
+    midTop.append(bubble, sfx);
+
+    if (num === 5) {
+      // Split Dual Alert Row matching Panel 4 "Overflow & Underflow / Hazard vs Guard"
+      const splitBadges = document.createElement('div');
+      splitBadges.className = 'grid grid-cols-2 gap-1.5 text-[10px] font-bold text-center';
+      const leftWarn = document.createElement('div');
+      leftWarn.className = 'px-2 py-1 rounded bg-red-700 text-white border border-amber-300/60';
+      leftWarn.textContent = 'Limit / Trap Alert';
+      const rightWarn = document.createElement('div');
+      rightWarn.className = 'px-2 py-1 rounded bg-emerald-700 text-white border border-amber-300/60';
+      rightWarn.textContent = panel.codeOverlay || 'Guarded Safe State';
+      splitBadges.append(leftWarn, rightWarn);
+      overlay.append(midTop, splitBadges);
+    } else {
+      overlay.appendChild(midTop);
+    }
+
+    const bottomParchment = document.createElement('div');
+    bottomParchment.className = 'parchment-box';
+    bottomParchment.textContent = panel.narratorCaption;
+    overlay.appendChild(bottomParchment);
+  }
+
+  artWrapper.appendChild(overlay);
+  card.appendChild(artWrapper);
   return card;
 }
 
@@ -174,34 +268,42 @@ export function buildExportHtml(result) {
   const serializer = new XMLSerializer();
 
   const panelsMarkup = (result.panels || []).map((p) => {
+    const num = Number(p.panelNumber || 1);
+    const wideStyle = (num === 1 || num === 6) ? 'grid-column:1 / -1;' : '';
     let artHtml = '';
     if (isSafeImageDataUrl(p.aiImageDataUrl)) {
-      artHtml = `<img src="${escapeHtml(p.aiImageDataUrl)}" alt="${escapeHtml(p.sceneTitle)}" style="width:100%"/>`;
+      artHtml = `<img src="${escapeHtml(p.aiImageDataUrl)}" alt="${escapeHtml(p.sceneTitle)}" style="width:100%;display:block;max-height:260px;object-fit:cover;"/>`;
     } else {
       const sanitizedSvg = sanitizeSvgToDocumentFragment(p.svgArtwork);
       if (sanitizedSvg) {
         const svgStr = serializer.serializeToString(sanitizedSvg);
         const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}`;
-        artHtml = `<img src="${dataUri}" alt="${escapeHtml(p.sceneTitle)}" style="width:100%"/>`;
+        artHtml = `<img src="${dataUri}" alt="${escapeHtml(p.sceneTitle)}" style="width:100%;display:block;max-height:260px;object-fit:cover;"/>`;
       }
     }
     return `
-    <div style="border:3px solid #111;border-radius:12px;overflow:hidden;background:#fff;padding:12px;">
-      <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(p.chapterLabel)} — ${escapeHtml(p.sceneTitle)}</div>
+    <div style="${wideStyle}border:3px solid #2b180b;border-radius:10px;overflow:hidden;background:#1a120d;color:#f8fafc;">
+      <div style="background:#1b1109;color:#fde68a;border-bottom:2px solid #d4a64a;padding:6px 10px;font-weight:800;font-size:13px;">${escapeHtml(p.sceneTitle)}</div>
       <div>${artHtml}</div>
-      <p style="margin:10px 0 4px;font-weight:700;">${escapeHtml(p.characterName)}: "${escapeHtml(p.dialogue)}"</p>
-      <p style="margin:0;color:#475569;font-size:13px;">${escapeHtml(p.narratorCaption)}</p>
+      <div style="padding:10px;background:#1a120d;display:flex;flex-direction:column;gap:6px;">
+        <div style="background:#fffdf8;color:#110c08;border:2px solid #110c08;border-radius:12px;padding:7px 10px;font-size:13px;">
+          <strong>${escapeHtml(p.characterName)}:</strong> "${escapeHtml(p.dialogue)}"
+        </div>
+        <div style="background:#f3dfb4;color:#1c1005;border:2px solid #2b180b;border-radius:6px;padding:6px 9px;font-size:12px;font-weight:600;">
+          ${escapeHtml(p.narratorCaption)} <span style="float:right;color:#b45309;font-weight:900;">${escapeHtml(p.sfxText)}</span>
+        </div>
+      </div>
     </div>`;
   }).join('');
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(result.spokenLanguage || 'en')}">
 <head><meta charset="utf-8"><title>${safeTitle}</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;background:#f8fafc;color:#0f172a;">
+<body style="font-family:system-ui,sans-serif;max-width:1040px;margin:24px auto;padding:0 16px;background:#f8f6f0;color:#0f172a;">
   <h1>${safeTitle}</h1>
   <p><strong>Detected:</strong> ${escapeHtml(result.detectedLanguage)} | <strong>Error:</strong> ${escapeHtml(result.errorType)}</p>
   <p>${safeConcept}</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">${panelsMarkup}</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#14100d;padding:12px;border-radius:12px;">${panelsMarkup}</div>
   <h2>Fixed Code</h2>
   <pre style="background:#0f172a;color:#6ee7b7;padding:16px;border-radius:8px;overflow:auto;">${escapeHtml(result.fixedCode)}</pre>
 </body></html>`;
