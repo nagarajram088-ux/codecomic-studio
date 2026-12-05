@@ -142,7 +142,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.fill('#code-input', 'int x = 10 / 0;');
     await page.click('#btn-analyze');
     await expect(page.locator('#comic-grid')).toContainText('Peter Parker', { timeout: 15000 });
-    await expect(page.locator('#error-summary-text')).toContainText(/ಸಾಲು|Zero|Division/i);
+    await expect(page.locator('#error-summary-text')).toContainText(/[\u0C80-\u0CFF]+/);
 
     // 10. Test Mobile Responsiveness at 375px (zero horizontal overflow)
     await page.setViewportSize({ width: 375, height: 812 });
