@@ -24,6 +24,7 @@ import {
 
 const SPOKEN_TO_BCP47 = {
   en: 'en-US',
+  kn: 'kn-IN',
   hi: 'hi-IN',
   ja: 'ja-JP',
   ta: 'ta-IN',

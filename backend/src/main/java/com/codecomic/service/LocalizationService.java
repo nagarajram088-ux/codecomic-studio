@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Localizes error summaries, programming concept lessons, scene headers, and comic story narration
- * across all 8 supported spoken languages (en, hi, ja, ta, te, es, fr, de).
+ * across all 9 supported spoken languages (en, kn, hi, ja, ta, te, es, fr, de).
  */
 @Service
 public class LocalizationService {
@@ -32,6 +32,25 @@ public class LocalizationService {
             Map.entry("scene_4", "4. Danger Trap vs. Clean Guard"),
             Map.entry("scene_5", "5. Edge Cases & Recovery"),
             Map.entry("scene_6", "Finale: Wisdom of Code")
+        ),
+        "kn", Map.ofEntries(
+            Map.entry("setup_role", "ಕೋಡ್ ಶಿಲ್ಪಿ"),
+            Map.entry("villain_role", "ಬಗ್ ದೋಷ"),
+            Map.entry("mentor_role", "ತರ್ಕ ಗುರು"),
+            Map.entry("hero_role", "ಶುದ್ಧ ಕೋಡ್"),
+            Map.entry("clean_summary", "ಎಲ್ಲಾ ಸಿಂಟ್ಯಾಕ್ಸ್ ಮತ್ತು ಸುರಕ್ಷತಾ ಪರೀಕ್ಷೆಗಳು ಯಶಸ್ವಿಯಾಗಿವೆ! ನಿಮ್ಮ ಕೋಡ್ ತರ್ಕದ ಕಥೆಯನ್ನು ನೋಡೋಣ."),
+            Map.entry("error_prefix", "ಸಾಲು %2$d ರಲ್ಲಿ %1$s ಕಂಡುಬಂದಿದೆ: %3$s"),
+            Map.entry("narrator_setup", "%s ಡಿಜಿಟಲ್ ಜಗತ್ತಿನಲ್ಲಿ %s ಮೂಲಕ ಡೇಟಾ ಪಯಣ ಆರಂಭವಾಗುತ್ತದೆ."),
+            Map.entry("narrator_climax", "ಹಠಾತ್ತನೆ ಸಾಲು %2$d ರಲ್ಲಿ %1$s ದಾಳಿ ಮಾಡುತ್ತದೆ! ಸರಿಪಡಿಸದಿದ್ದರೆ ಪ್ರೋಗ್ರಾಂ ನಿಲ್ಲುತ್ತದೆ."),
+            Map.entry("narrator_concept", "ಮುಖ್ಯ ತತ್ವ — %s: %s"),
+            Map.entry("narrator_victory", "ಸರಿಯಾದ ತಿದ್ದುಪಡಿಯ ನಂತರ ಕೋಡ್ ಯಾವುದೇ ದೋಷವಿಲ್ಲದೆ ವೇಗವಾಗಿ ಓಡುತ್ತದೆ!"),
+            Map.entry("scene_1", "1. ಕಾರ್ಯಾಚರಣೆಯ ಆರಂಭ"),
+            Map.entry("scene_2_clean", "2. ಕಾರ್ಯನಿರ್ವಹಣೆ ಯಶಸ್ವಿ"),
+            Map.entry("scene_2_bug", "2. %s ದಾಳಿ!"),
+            Map.entry("scene_3", "3. ತರ್ಕ ವಿಶ್ಲೇಷಣೆ: %s"),
+            Map.entry("scene_4", "4. ಅಪಾಯ vs ರಕ್ಷಣೆ"),
+            Map.entry("scene_5", "5. ತಿದ್ದುಪಡಿ ಮತ್ತು ಜಯ"),
+            Map.entry("scene_6", "ಅಂತಿಮ ಸಂದೇಶ")
         ),
         "hi", Map.ofEntries(
             Map.entry("setup_role", "कोड आर्किटेक्ट"),
@@ -178,6 +197,12 @@ public class LocalizationService {
         String lang = normalizeLang(spokenLanguage);
         return switch (conceptKey) {
             case "stack_and_lifo" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಸ್ಟ್ಯಾಕ್ (LIFO — ಕೊನೆಯಲ್ಲಿ ಬಂದದ್ದು ಮೊದಲು ಹೊರಗೆ)",
+                    "PUSH ಮೇಲ್ಭಾಗದಲ್ಲಿ ಸೇರಿಸುತ್ತದೆ, POP ಮೇಲಿನದನ್ನು ತೆಗೆಯುತ್ತದೆ ಮತ್ತು PEEK ತೆಗೆಯದೆ ನೋಡುತ್ತದೆ. ಖಾಲಿ ಸ್ಟ್ಯಾಕ್ ಮೇಲೆ POP ಮಾಡಿದರೆ Underflow ದೋಷ ಬರುತ್ತದೆ.",
+                    "ಮಹಿಷ್ಮತಿ ಕೋಟೆಯ ರಕ್ಷಣೆಗೆ ಬಂಗಾರದ ಗುರಾಣಿಗಳನ್ನು ಒಂದರ ಮೇಲೊಂದು ಜೋಡಿಸಲಾಗುತ್ತಿದೆ — ಮೇಲಿರುವ ಗುರಾಣಿ ಮೊದಲು ಹೊರಬರುತ್ತದೆ!",
+                    "POP/PEEK ಮಾಡುವ ಮೊದಲು ಯಾವಾಗಲೂ !stack.isEmpty() ಪರೀಕ್ಷಿಸಿ!"
+                );
                 case "hi" -> new ConceptCopy(
                     "स्टैक (LIFO — Last In, First Out)",
                     "स्टैक Last-In First-Out नियम पर काम करता है: PUSH से ऊपर जोड़ा जाता है, POP से सबसे ऊपर का डेटा निकलता है, और PEEK से बिना निकाले शीर्ष को देखा जाता है। खाली स्टैक पर POP अंडरफ्लो लाता है।",
@@ -228,6 +253,12 @@ public class LocalizationService {
                 );
             };
             case "null_safety" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "Null ಸುರಕ್ಷತೆ ಮತ್ತು ರಕ್ಷಣಾತ್ಮಕ ತಪಾಸಣೆ",
+                    "null ಅಥವಾ None ಮೇಲೆ ಮೆಥಡ್ ಕರೆ ಮಾಡಿದರೆ ಮೆಮೊರಿಯಲ್ಲಿ ಆಬ್ಜೆಕ್ಟ್ ಇಲ್ಲದ ಕಾರಣ ಪ್ರೋಗ್ರಾಂ ಕ್ರ್ಯಾಶ್ ಆಗುತ್ತದೆ. ಬಳಸುವ ಮೊದಲು null ತಪಾಸಣೆ ಮಾಡಿ.",
+                    "ಖಾಲಿ ಇರುವ ತಿಜೋರಿಯನ್ನು ತೆರೆಯಲು ದೂತನು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದಾನೆ.",
+                    "ಪ್ರತಿ ಬಾರಿ ಬಳಸುವ ಮೊದಲು ಸ್ಪಷ್ಟವಾದ null ಸುರಕ್ಷತಾ ಕಾವಲು ಹಾಕಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "नल सेफ्टी और डिफेंसिव गार्ड",
                     "null या None पर मेथड कॉल करने से क्रैश होता है क्योंकि मेमोरी में कोई ऑब्जेक्ट नहीं होता। उपयोग से पहले null चेक ज़रूर लगाएं।",
@@ -278,6 +309,12 @@ public class LocalizationService {
                 );
             };
             case "bounds_and_loops" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಅರೇ ಗಡಿಗಳು ಮತ್ತು Off-by-One ಲೂಪ್ ನಿಯಮ",
+                    "ಅರೇಗಳು 0 ಯಿಂದ ಪ್ರಾರಂಭವಾಗುವುದರಿಂದ ಕೊನೆಯ ಮಾನ್ಯ ಇಂಡೆಕ್ಸ್ length - 1 ಆಗಿರುತ್ತದೆ. <= length ಬಳಸಿದರೆ ಗಡಿ ದಾಟಿ ಕ್ರ್ಯಾಶ್ ಆಗುತ್ತದೆ.",
+                    "ಓಟಗಾರನು ಸೇತುವೆಯ ಕೊನೆಯ ಹಲಗೆಯನ್ನು ದಾಟಿ ಮುಂದೆ ಕಾಲಿಡುತ್ತಿದ್ದಾನೆ!",
+                    "ಲೂಪ್ ಗಡಿಯೊಳಗೆ ಇರಲು ಯಾವಾಗಲೂ < length ಬಳಸಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "ऐरे बाउंड्स और ऑफ-बाय-वन लूप नियम",
                     "ऐरे और लिस्ट 0 से शुरू होते हैं, इसलिए आखिरी वैध इंडेक्स length - 1 होता है। <= length लगाने से लूप सीमा से बाहर चला जाता है।",
@@ -328,6 +365,12 @@ public class LocalizationService {
                 );
             };
             case "equality_and_assignment" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಅಸೈನ್‌ಮೆಂಟ್ (=) ಮತ್ತು ಸಮಾನತೆ ಹೋಲಿಕೆ (== / .equals)",
+                    "ಒಂದು '=' ವೇರಿಯಬಲ್ ಮೌಲ್ಯವನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ, ಆದರೆ '==' ಅಥವಾ '.equals()' ಮೌಲ್ಯಗಳನ್ನು ಹೋಲಿಸುತ್ತದೆ. Java ಸ್ಟ್ರಿಂಗ್‌ಗಳಿಗೆ .equals() ಬಳಸಿ.",
+                    "ಕಾವಲುಗಾರನು ಪಾಸ್‌ವರ್ಡ್ ಪರೀಕ್ಷಿಸುವ ಬದಲು ಹೊಸ ಹೆಸರನ್ನು ಬರೆದುಬಿಟ್ಟ!",
+                    "ಸುರಕ್ಷಿತ ಹೋಲಿಕೆಗಾಗಿ ==/=== ಮತ್ತು Java ಸ್ಟ್ರಿಂಗ್‌ಗೆ .equals() ಬಳಸಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "असाइनमेंट (=) बनाम वैल्यू तुलना (== / .equals)",
                     "सिंगल '=' वैल्यू बदलता है, जबकि '==' या '.equals()' तुलना करता है। Java में स्ट्रिंग्स की तुलना हमेशा .equals() से करें।",
@@ -378,6 +421,12 @@ public class LocalizationService {
                 );
             };
             case "arithmetic_safety" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಗಣಿತ ಸುರಕ್ಷತೆ ಮತ್ತು ಶೂನ್ಯ-ಭಾಜಕ ರಕ್ಷಣೆ",
+                    "ಸೊನ್ನೆಯಿಂದ ಭಾಗಿಸುವುದು ಗಣಿತಶಾಸ್ತ್ರೀಯವಾಗಿ ಅಮಾನ್ಯವಾಗಿದ್ದು ತಕ್ಷಣ ರನ್‌ಟೈಮ್ ಕ್ರ್ಯಾಶ್ ಉಂಟುಮಾಡುತ್ತದೆ. ಭಾಗಿಸುವ ಮೊದಲು divisor != 0 ಪರೀಕ್ಷಿಸಿ.",
+                    "ಶಕ್ತಿ ರಿಯಾಕ್ಟರ್ ಸೊನ್ನೆ ಚಾನಲ್‌ಗಳಿಗೆ ಶಕ್ತಿಯನ್ನು ಹಂಚಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ.",
+                    "ಭಾಗಿಸುವ ಮೊದಲು ಯಾವಾಗಲೂ divisor != 0 ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "अंकगणितीय सुरक्षा और शून्य-भाजक गार्ड",
                     "शून्य से भाग देना गणितीय रूप से अमान्य है और तुरंत रनटाइम क्रैश का कारण बनता है। भाग देने से पहले जांच करें कि भाजक 0 न हो।",
@@ -428,6 +477,12 @@ public class LocalizationService {
                 );
             };
             case "syntax_structure" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಸಿಂಟ್ಯಾಕ್ಸ್ ವ್ಯಾಕರಣ ಮತ್ತು AST ಪಾರ್ಸಿಂಗ್",
+                    "ಕೋಡ್ ಓಡುವ ಮೊದಲು ಕಂಪೈಲರ್ ಸಿಂಟ್ಯಾಕ್ಸ್ ಟ್ರೀ (AST) ರಚಿಸುತ್ತದೆ. ಸೆಮಿಕೋಲನ್, ಕೋಲನ್ ಅಥವಾ ಬ್ರಾಕೆಟ್ ತಪ್ಪಿದರೆ ಪಾರ್ಸಿಂಗ್ ನಿಲ್ಲುತ್ತದೆ.",
+                    "ನೀಲನಕ್ಷೆಯ ಸುರುಳಿಯ ಮುದ್ರೆಗಳು ಮುರಿದುಹೋಗಿವೆ!",
+                    "ಪ್ರತಿ ಬ್ರಾಕೆಟ್ ಮತ್ತು ಟರ್ಮಿನೇಟರ್ ಅನ್ನು ಸರಿಯಾಗಿ ಮುಚ್ಚಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "सिंटैक्स व्याकरण और पार्सिंग नियम",
                     "कोड चलने से पहले कंपाइलर सिंटैक्स ट्री (AST) बनाता है। अधूरे ब्रैकेट, कोलन या सेमीकोलन व्याकरण तोड़ देते हैं।",
@@ -478,6 +533,12 @@ public class LocalizationService {
                 );
             };
             case "type_safety" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಸ್ಟ್ಯಾಟಿಕ್ ಟೈಪ್ ಒಪ್ಪಂದ ಮತ್ತು ಡೇಟಾ ಸುರಕ್ಷತೆ",
+                    "ಪ್ರತಿ ವೇರಿಯಬಲ್ ಒಂದು ನಿರ್ದಿಷ್ಟ ಡೇಟಾ ಟೈಪ್ ಹೊಂದಿರುತ್ತದೆ. ಹೊಂದಿಕೆಯಾಗದ ಟೈಪ್ ನೀಡಿದರೆ ಕಂಪೈಲ್ ಸಮಯದಲ್ಲೇ ದೋಷ ಬರುತ್ತದೆ.",
+                    "ನೀರಿನ ಸಾಕೆಟ್‌ನಲ್ಲಿ ಬೆಂಕಿಯ ಸ್ಫಟಿಕವನ್ನು ಬಲವಂತವಾಗಿ ಹಾಕಲಾಗುತ್ತಿದೆ!",
+                    "ಸರಿಯಾದ ಟೈಪ್ ಹೊಂದಿಸಿ ಅಥವಾ ಸ್ಪಷ್ಟವಾಗಿ ಪರಿವರ್ತಿಸಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "स्टैटिक टाइप कॉन्ट्रैक्ट और डेटा सुरक्षा",
                     "हर वेरिएबल का एक डेटा टाइप होता है। गलत टाइप की वैल्यू डालने से कंपाइल टाइम पर कॉन्ट्रैक्ट टूट जाता है।",
@@ -528,6 +589,12 @@ public class LocalizationService {
                 );
             };
             case "recursion_and_flow" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಕಂಟ್ರೋಲ್ ಫ್ಲೋ, ಬೇಸ್ ಕೇಸ್ ಮತ್ತು ಮುಕ್ತಾಯ",
+                    "ಪ್ರತಿ ಲೂಪ್ ಮತ್ತು ರಿಕರ್ಷನ್‌ಗೆ ಸ್ಪಷ್ಟವಾದ ನಿರ್ಗಮನ ಷರತ್ತು (ಬೇಸ್ ಕೇಸ್) ಇರಬೇಕು, ಇಲ್ಲದಿದ್ದರೆ ಪ್ರೋಗ್ರಾಂ ಅನಂತವಾಗಿ ಸುತ್ತುತ್ತದೆ.",
+                    "ಹೊರಹೋಗುವ ಬಾಗಿಲು ಇಲ್ಲದ ಅನಂತ ಕಾಲಚಕ್ರ ಆರಂಭವಾಗಿದೆ!",
+                    "ಪ್ರತಿ ಲೂಪ್‌ಗೂ ಪ್ರಗತಿ ಹಂತ ಮತ್ತು break/ಬೇಸ್ ಕೇಸ್ ಸೇರಿಸಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "कंट्रोल फ्लो, बेस केस और टर्मिनेशन",
                     "हर लूप और रिकर्सन के पास बाहर निकलने की एक स्पष्ट शर्त (बेस केस) होनी चाहिए, वरना प्रोग्राम अनंत चक्र में फँस जाता है।",
@@ -578,6 +645,12 @@ public class LocalizationService {
                 );
             };
             case "query_safety" -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "SQL ಕ್ವೆರಿ ಸುರಕ್ಷತೆ ಮತ್ತು WHERE ಫಿಲ್ಟರ್",
+                    "SQL ನಲ್ಲಿ NULL ಹೋಲಿಕೆಗೆ ಯಾವಾಗಲೂ IS NULL ಬಳಸಿ (= NULL ಅಲ್ಲ). UPDATE/DELETE ಹೇಳಿಕೆಗಳಲ್ಲಿ ಕಡ್ಡಾಯವಾಗಿ WHERE ಇರಬೇಕು.",
+                    "WHERE ರಕ್ಷಣೆ ಇಲ್ಲದ ಕಾರಣ ಇಡೀ ಡೇಟಾಬೇಸ್ ಟೇಬಲ್ ಅಪಾಯದಲ್ಲಿದೆ!",
+                    "IS NULL ಮತ್ತು ನಿಖರವಾದ WHERE ಷರತ್ತುಗಳಿಂದ ಡೇಟಾವನ್ನು ರಕ್ಷಿಸಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "SQL क्वेरी सुरक्षा और WHERE फिल्टर",
                     "SQL में NULL जांचने के लिए हमेशा IS NULL का उपयोग करें (= NULL नहीं), और UPDATE/DELETE में WHERE क्लॉज़ अवश्य लगाएं।",
@@ -628,6 +701,12 @@ public class LocalizationService {
                 );
             };
             default -> switch (lang) {
+                case "kn" -> new ConceptCopy(
+                    "ಅಲ್ಗಾರಿದಮಿಕ್ ಹರಿವು ಮತ್ತು ಸ್ವಚ್ಛ ಕೋಡ್ ರಚನೆ",
+                    "ಉತ್ತಮ ಕೋಡ್ ಇನ್‌ಪುಟ್, ಸಂಸ್ಕರಣೆ ಮತ್ತು ಔಟ್‌ಪುಟ್‌ಗಳನ್ನು ಸ್ಪಷ್ಟ ಹಂತಗಳಾಗಿ ವಿಂಗಡಿಸುತ್ತದೆ.",
+                    "ಪ್ರತಿ ವೇರಿಯಬಲ್ ಮತ್ತು ಫಂಕ್ಷನ್ ಶಿಸ್ತಿನಿಂದ ಒಟ್ಟಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿವೆ.",
+                    "ಸ್ಪಷ್ಟ ಹೆಸರುಗಳು ಮತ್ತು ಸುರಕ್ಷಿತ ನಿಯಮಗಳನ್ನು ಮುಂದುವರಿಸಿ."
+                );
                 case "hi" -> new ConceptCopy(
                     "एल्गोरिदमिक फ्लो और साफ़ कोड संरचना",
                     "अच्छा कोड इनपुट, प्रोसेसिंग और आउटपुट को स्पष्ट चरणों में विभाजित करता है जिससे बग्स तुरंत पकड़ में आ जाते हैं।",
@@ -686,5 +765,19 @@ public class LocalizationService {
         }
         String lower = lang.trim().toLowerCase();
         return UI_STRINGS.containsKey(lower) ? lower : "en";
+    }
+
+    public String languageDisplayName(String lang) {
+        return switch (normalizeLang(lang)) {
+            case "kn" -> "Kannada (ಕನ್ನಡ)";
+            case "hi" -> "Hindi (हिन्दी)";
+            case "ja" -> "Japanese (日本語)";
+            case "ta" -> "Tamil (தமிழ்)";
+            case "te" -> "Telugu (తెలుగు)";
+            case "es" -> "Spanish (Español)";
+            case "fr" -> "French (Français)";
+            case "de" -> "German (Deutsch)";
+            default -> "English";
+        };
     }
 }

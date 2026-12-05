@@ -105,5 +105,35 @@ class ComicStoryboardEngineTest {
         List<ComicPanelDto> avengers = engine.buildPanels(analysis, "en", "movie_comic", "cyberpunk_scifi", "avengers");
         assertThat(avengers.get(0).characterName()).contains("Tony Stark");
         assertThat(avengers.get(0).svgArtwork()).contains("<animate");
+
+        List<ComicPanelDto> spiderman = engine.buildPanels(analysis, "en", "movie_comic", "shonen_battle", "spiderman");
+        assertThat(spiderman.get(0).characterName()).contains("Peter Parker");
+        assertThat(spiderman.get(0).svgArtwork()).contains("stroke-dasharray");
+
+        List<ComicPanelDto> baahubali = engine.buildPanels(analysis, "kn", "movie_comic", "fantasy_quest", "baahubali");
+        assertThat(baahubali.get(0).characterName()).contains("Prabhas");
+        assertThat(baahubali.get(3).characterName()).contains("Kattappa");
+
+        List<ComicPanelDto> pushpa = engine.buildPanels(analysis, "en", "movie_comic", "shonen_battle", "pushpa_jawan");
+        assertThat(pushpa.get(0).characterName()).contains("Allu Arjun");
+    }
+
+    @Test
+    void generatesDistinctGenreStoriesAndNeverReusesStackCopyForNonStackCode() {
+        LocalizationService loc = new LocalizationService();
+        ComicStoryboardEngine engine = new ComicStoryboardEngine(loc, new ComicSvgArtRenderer());
+        MultiLanguageDebugger debugger = new MultiLanguageDebugger(new LanguageDetector(), new JavaCompilerAnalyzer(), loc);
+        DebugAnalysisResult cleanLoop = debugger.analyze("for (int i = 0; i < 5; i++) { System.out.println(i); }", "java", "kn");
+
+        assertThat(cleanLoop.logicConceptTitle()).contains("Off-by-One");
+
+        List<ComicPanelDto> comedy = engine.buildPanels(cleanLoop, "en", "movie_comic", "slice_of_life", "spiderman");
+        List<ComicPanelDto> mystery = engine.buildPanels(cleanLoop, "en", "movie_comic", "detective_noir", "spiderman");
+
+        assertThat(comedy.get(0).sfxText()).isEqualTo("HAHA!");
+        assertThat(mystery.get(0).sfxText()).isEqualTo("CLUE!");
+        assertThat(comedy.get(1).dialogue()).isNotEqualTo(mystery.get(1).dialogue());
+        assertThat(comedy.get(2).narratorCaption()).doesNotContain("Last in comes out first");
+        assertThat(comedy.get(4).dialogue()).doesNotContain("Overflow");
     }
 }

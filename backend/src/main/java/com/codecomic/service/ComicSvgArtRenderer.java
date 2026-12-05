@@ -145,8 +145,8 @@ public class ComicSvgArtRenderer {
                     .append(" Q").append(w - 35).append(",").append(horizonY - 75)
                     .append(" ").append(w - 95).append(",").append(horizonY - 35).append(" Z\" fill=\"#f8fafc\" opacity=\"0.82\"/>");
             }
-            case "sololeveling", "matrix", "kalki", "avengers" -> {
-                // High-contrast cyberpunk towers / Stark Tower spire / obsidian monoliths
+            case "sololeveling", "matrix", "kalki", "avengers", "spiderman" -> {
+                // High-contrast NYC / cyberpunk towers / Stark Tower spire / obsidian monoliths
                 svg.append("<path d=\"M0,").append(h)
                     .append(" L0,").append(h - 140).append(" L52,").append(h - 140).append(" L64,").append(h - 215)
                     .append(" L110,").append(h - 215).append(" L122,").append(h - 130).append(" L210,").append(h - 130)
@@ -155,6 +155,10 @@ public class ComicSvgArtRenderer {
                     .append(" L").append(w - 90).append(",").append(h - 220).append(" L").append(w - 75).append(",").append(h - 138)
                     .append(" L").append(w).append(",").append(h - 165).append(" L").append(w).append(",").append(h)
                     .append(" Z\" fill=\"").append(p.stone()).append("\" fill-opacity=\"0.85\"/>");
+                if ("spiderman".equals(universe)) {
+                    // NYC web-line diagonal + corner spiderweb
+                    svg.append("<path d=\"M0,0 L120,70 M0,0 L70,120 M0,0 L140,20 M35,60 Q65,55 85,20\" stroke=\"#e2e8f0\" stroke-width=\"1.6\" opacity=\"0.42\" fill=\"none\"/>");
+                }
             }
             case "deathnote" -> {
                 // Gothic cathedral spires & giant moon
@@ -317,6 +321,16 @@ public class ComicSvgArtRenderer {
                     .append("<animate attributeName=\"r\" values=\"18;25;18\" dur=\"1.8s\" repeatCount=\"indefinite\"/>")
                     .append("</circle></g>");
             }
+            case "spiderman" -> {
+                // Animated shooting web strand + Doctor Strange golden portal ring
+                svg.append("<path d=\"M40,").append((int) (h * 0.65)).append(" Q").append(w / 2).append(',').append((int) (h * 0.22))
+                    .append(' ').append(w - 30).append(",28\" fill=\"none\" stroke=\"#f8fafc\" stroke-width=\"3\" stroke-dasharray=\"18 8\" opacity=\"0.85\">")
+                    .append("<animate attributeName=\"stroke-dashoffset\" from=\"52\" to=\"0\" dur=\"1.4s\" repeatCount=\"indefinite\"/>")
+                    .append("</path>");
+                svg.append("<circle cx=\"").append(w - 78).append("\" cy=\"72\" r=\"30\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"3\" stroke-dasharray=\"12 6\" opacity=\"0.7\">")
+                    .append("<animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 ").append(w - 78).append(" 72\" to=\"360 ").append(w - 78).append(" 72\" dur=\"5s\" repeatCount=\"indefinite\"/>")
+                    .append("</circle>");
+            }
             case "interstellar" -> {
                 // Gargantua swirling black-hole accretion disk
                 int bx = w / 2;
@@ -400,7 +414,7 @@ public class ComicSvgArtRenderer {
     ) {
         int s = (int) (56 * scale);
         // Dramatic flowing cloak / haori / leather coat
-        if (isMainHero) {
+        if (isMainHero && !"spiderman".equals(universe) && !"three_idiots".equals(universe)) {
             svg.append("<path d=\"M").append(cx - s - 8).append(',').append(cy + s + 14)
                 .append(" Q").append(cx - s - 32).append(',').append(cy + 8)
                 .append(' ').append(cx - s / 2).append(',').append(cy - 18)
@@ -408,8 +422,17 @@ public class ComicSvgArtRenderer {
                 .append(" L").append(cx + s + 6).append(',').append(cy + s + 14)
                 .append(" Z\" fill=\"").append(p.secondary()).append("\" stroke=\"#090706\" stroke-width=\"2.5\"/>");
         }
-        // Stylized angular jacket / armor shoulders
-        String chestFill = "naruto".equals(universe) ? "#ea580c" : ("avengers".equals(universe) ? "#b91c1c" : "#18181b");
+
+        // Character-accurate torso / costume
+        String chestFill = switch (universe) {
+            case "naruto" -> "#ea580c";
+            case "avengers", "onepiece", "spiderman" -> isMainHero ? "#b91c1c" : "#1e293b";
+            case "baahubali" -> isMainHero ? "#92400e" : "#334155";
+            case "pushpa_jawan" -> "#b45309";
+            case "demonslayer" -> "#047857";
+            case "aot" -> "#15803d";
+            default -> "#18181b";
+        };
         svg.append("<path d=\"M").append(cx - s).append(',').append(cy + s)
             .append(" L").append(cx - (int) (s * 0.74)).append(',').append(cy - 16)
             .append(" L").append(cx + (int) (s * 0.74)).append(',').append(cy - 16)
@@ -417,9 +440,43 @@ public class ComicSvgArtRenderer {
             .append(" Z\" fill=\"").append(chestFill).append("\" stroke=\"").append(p.accent()).append("\" stroke-width=\"2.4\"/>");
 
         if ("avengers".equals(universe) && isMainHero) {
+            // Iron Man glowing triangular Arc Reactor
             svg.append("<polygon points=\"").append(cx - 12).append(',').append(cy + 4).append(' ')
                 .append(cx + 12).append(',').append(cy + 4).append(' ')
                 .append(cx).append(',').append(cy + 24).append("\" fill=\"#38bdf8\" stroke=\"#ffffff\" stroke-width=\"1.8\"/>");
+        } else if ("spiderman".equals(universe) && isMainHero) {
+            // Blue side panels + black chest Spider emblem
+            svg.append("<path d=\"M").append(cx - s).append(',').append(cy + s).append(" L").append(cx - s + 16).append(',').append(cy - 8)
+                .append(" L").append(cx - 18).append(',').append(cy + s).append(" Z\" fill=\"#1d4ed8\"/>");
+            svg.append("<path d=\"M").append(cx + s).append(',').append(cy + s).append(" L").append(cx + s - 16).append(',').append(cy - 8)
+                .append(" L").append(cx + 18).append(',').append(cy + s).append(" Z\" fill=\"#1d4ed8\"/>");
+            svg.append("<ellipse cx=\"").append(cx).append("\" cy=\"").append(cy + 14).append("\" rx=\"7\" ry=\"10\" fill=\"#09090b\"/>");
+            svg.append("<path d=\"M").append(cx - 14).append(',').append(cy + 6).append(" L").append(cx + 14).append(',').append(cy + 22)
+                .append(" M").append(cx + 14).append(',').append(cy + 6).append(" L").append(cx - 14).append(',').append(cy + 22)
+                .append("\" stroke=\"#09090b\" stroke-width=\"2\"/>");
+        } else if ("onepiece".equals(universe) && isMainHero) {
+            // Luffy open vest showing chest & X scar + yellow sash
+            svg.append("<rect x=\"").append(cx - 13).append("\" y=\"").append(cy - 16).append("\" width=\"26\" height=\"").append(s + 10)
+                .append("\" fill=\"#fde4cf\"/>");
+            svg.append("<path d=\"M").append(cx - 8).append(',').append(cy + 2).append(" L").append(cx + 8).append(',').append(cy + 16)
+                .append(" M").append(cx + 8).append(',').append(cy + 2).append(" L").append(cx - 8).append(',').append(cy + 16)
+                .append("\" stroke=\"#991b1b\" stroke-width=\"2.4\"/>");
+            svg.append("<rect x=\"").append(cx - s + 8).append("\" y=\"").append(cy + s - 14).append("\" width=\"").append((s - 8) * 2)
+                .append("\" height=\"10\" fill=\"#facc15\"/>");
+        } else if ("baahubali".equals(universe)) {
+            // Royal chest armor + weapon silhouette (Baahubali golden spear / Kattappa curved sword)
+            svg.append("<circle cx=\"").append(cx).append("\" cy=\"").append(cy + 14)
+                .append("\" r=\"").append((int) (11 * scale)).append("\" fill=\"url(#gold_").append(uid).append(")\"/>");
+            if (isMainHero) {
+                svg.append("<line x1=\"").append(cx + s - 4).append("\" y1=\"").append(cy + s).append("\" x2=\"").append(cx + s - 4)
+                    .append("\" y2=\"").append(cy - 78).append("\" stroke=\"#eab308\" stroke-width=\"3.5\"/>");
+                svg.append("<polygon points=\"").append(cx + s - 10).append(',').append(cy - 74).append(' ')
+                    .append(cx + s + 2).append(',').append(cy - 74).append(' ')
+                    .append(cx + s - 4).append(',').append(cy - 94).append("\" fill=\"#fef08a\"/>");
+            } else {
+                svg.append("<path d=\"M").append(cx - s + 2).append(',').append(cy + 24).append(" Q").append(cx - s - 14).append(',').append(cy - 34)
+                    .append(' ').append(cx - s + 6).append(',').append(cy - 68).append("\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"4\"/>");
+            }
         } else {
             svg.append("<circle cx=\"").append(cx).append("\" cy=\"").append(cy + 14)
                 .append("\" r=\"").append((int) (11 * scale)).append("\" fill=\"url(#gold_").append(uid).append(")\"/>");
@@ -429,11 +486,11 @@ public class ComicSvgArtRenderer {
         int hy = cy - (int) (42 * scale);
         int hw = (int) (24 * scale);
         String skin = switch (universe) {
+            case "spiderman" -> isMainHero ? "#dc2626" : "#eab691";
             case "naruto", "onepiece", "sololeveling", "deathnote", "demonslayer" -> "#fde4cf";
             case "baahubali", "rrr", "kgf", "kalki", "pushpa_jawan", "three_idiots" -> "#d69e6e";
             default -> "#eab691";
         };
-        // Jawline polygon instead of round circle!
         svg.append("<path d=\"M").append(cx - hw).append(',').append(hy - 12)
             .append(" L").append(cx + hw).append(',').append(hy - 12)
             .append(" L").append(cx + hw - 3).append(',').append(hy + 12)
@@ -441,8 +498,22 @@ public class ComicSvgArtRenderer {
             .append(" L").append(cx - hw + 3).append(',').append(hy + 12)
             .append(" Z\" fill=\"").append(skin).append("\" stroke=\"#090706\" stroke-width=\"2\"/>");
 
+        if ("spiderman".equals(universe) && isMainHero) {
+            // Webbed Spider-Man mask lines + iconic expressive white eye lenses
+            svg.append("<path d=\"M").append(cx).append(',').append(hy - 12).append(" L").append(cx).append(',').append(hy + 26)
+                .append(" M").append(cx - hw).append(',').append(hy).append(" L").append(cx + hw).append(',').append(hy)
+                .append("\" stroke=\"#110c08\" stroke-width=\"1.2\" opacity=\"0.55\"/>");
+            svg.append("<polygon points=\"").append(cx - 18).append(',').append(hy - 9).append(' ')
+                .append(cx - 4).append(',').append(hy - 2).append(' ').append(cx - 7).append(',').append(hy + 7)
+                .append(' ').append(cx - 17).append(',').append(hy + 3).append("\" fill=\"#ffffff\" stroke=\"#09090b\" stroke-width=\"2.2\"/>");
+            svg.append("<polygon points=\"").append(cx + 18).append(',').append(hy - 9).append(' ')
+                .append(cx + 4).append(',').append(hy - 2).append(' ').append(cx + 7).append(',').append(hy + 7)
+                .append(' ').append(cx + 17).append(',').append(hy + 3).append("\" fill=\"#ffffff\" stroke=\"#09090b\" stroke-width=\"2.2\"/>");
+            return;
+        }
+
         if ("naruto".equals(universe) && isMainHero) {
-            // Spiky blonde hair + Konoha steel headband
+            // Spiky blonde hair + Konoha steel headband + cheek whiskers
             svg.append("<polygon points=\"")
                 .append(cx - hw - 12).append(',').append(hy - 6).append(' ')
                 .append(cx - hw + 2).append(',').append(hy - 32).append(' ')
@@ -454,19 +525,45 @@ public class ComicSvgArtRenderer {
                 .append("\" fill=\"#facc15\" stroke=\"#110c08\" stroke-width=\"2\"/>");
             svg.append("<rect x=\"").append(cx - hw).append("\" y=\"").append(hy - 16).append("\" width=\"").append(hw * 2)
                 .append("\" height=\"8\" fill=\"#334155\" stroke=\"#cbd5e1\" stroke-width=\"1.4\"/>");
+            svg.append("<line x1=\"").append(cx - 16).append("\" y1=\"").append(hy + 6).append("\" x2=\"").append(cx - 9).append("\" y2=\"").append(hy + 7).append("\" stroke=\"#110c08\" stroke-width=\"1.5\"/>");
+            svg.append("<line x1=\"").append(cx + 9).append("\" y1=\"").append(hy + 7).append("\" x2=\"").append(cx + 16).append("\" y2=\"").append(hy + 6).append("\" stroke=\"#110c08\" stroke-width=\"1.5\"/>");
         } else if ("onepiece".equals(universe) && isMainHero) {
-            // Iconic Straw Hat with crimson ribbon
+            // Iconic Straw Hat with crimson ribbon + under-eye scar
             svg.append("<ellipse cx=\"").append(cx).append("\" cy=\"").append(hy - 14).append("\" rx=\"").append(hw + 18)
                 .append("\" ry=\"7\" fill=\"#facc15\" stroke=\"#713f12\" stroke-width=\"2\"/>");
             svg.append("<path d=\"M").append(cx - hw + 2).append(',').append(hy - 15).append(" Q").append(cx).append(',').append(hy - 40)
                 .append(' ').append(cx + hw - 2).append(',').append(hy - 15).append(" Z\" fill=\"#fde047\" stroke=\"#713f12\" stroke-width=\"2\"/>");
             svg.append("<rect x=\"").append(cx - hw + 3).append("\" y=\"").append(hy - 19).append("\" width=\"").append((hw - 3) * 2)
                 .append("\" height=\"5\" fill=\"#dc2626\"/>");
+            svg.append("<line x1=\"").append(cx - 13).append("\" y1=\"").append(hy + 4).append("\" x2=\"").append(cx - 8).append("\" y2=\"").append(hy + 8).append("\" stroke=\"#110c08\" stroke-width=\"1.5\"/>");
         } else if ("avengers".equals(universe) && isMainHero) {
-            // Iron Man gold faceplate + cyan glowing eye slits
+            // Iron Man gold faceplate
             svg.append("<path d=\"M").append(cx - hw + 3).append(',').append(hy - 10).append(" L").append(cx + hw - 3).append(',').append(hy - 10)
                 .append(" L").append(cx + hw - 6).append(',').append(hy + 18).append(" L").append(cx - hw + 6).append(',').append(hy + 18)
                 .append(" Z\" fill=\"#facc15\" stroke=\"#991b1b\" stroke-width=\"2\"/>");
+        } else if ("baahubali".equals(universe) && !isMainHero) {
+            // Kattappa: bald head with saffron tilak + iconic grey/white warrior beard
+            svg.append("<rect x=\"").append(cx - 2).append("\" y=\"").append(hy - 10).append("\" width=\"4\" height=\"7\" fill=\"#dc2626\"/>");
+            svg.append("<path d=\"M").append(cx - hw + 4).append(',').append(hy + 6).append(" L").append(cx + hw - 4).append(',').append(hy + 6)
+                .append(" L").append(cx).append(',').append(hy + 29).append(" Z\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"1.2\"/>");
+        } else if ("baahubali".equals(universe) && isMainHero) {
+            // Baahubali (Prabhas): golden royal headband/crown + tilak + thick dark hair & warrior beard
+            svg.append("<path d=\"M").append(cx - hw - 8).append(',').append(hy + 10)
+                .append(" Q").append(cx).append(',').append(hy - 36).append(' ').append(cx + hw + 8).append(',').append(hy + 10)
+                .append(" L").append(cx + hw).append(',').append(hy - 12).append(" L").append(cx - hw).append(',').append(hy - 12).append(" Z\" fill=\"#110c08\"/>");
+            svg.append("<polygon points=\"").append(cx - hw).append(',').append(hy - 12).append(' ').append(cx).append(',').append(hy - 28)
+                .append(' ').append(cx + hw).append(',').append(hy - 12).append("\" fill=\"url(#gold_").append(uid).append(")\" stroke=\"#451a03\"/>");
+            svg.append("<rect x=\"").append(cx - 2).append("\" y=\"").append(hy - 9).append("\" width=\"4\" height=\"6\" fill=\"#dc2626\"/>");
+            svg.append("<path d=\"M").append(cx - hw + 4).append(',').append(hy + 6).append(" L").append(cx + hw - 4).append(',').append(hy + 6)
+                .append(" L").append(cx).append(',').append(hy + 27).append(" Z\" fill=\"#1c1917\"/>");
+        } else if ("pushpa_jawan".equals(universe)) {
+            // Pushpa (Allu Arjun): curly mass top hair + thick beard
+            svg.append("<path d=\"M").append(cx - hw - 10).append(',').append(hy + 6)
+                .append(" Q").append(cx - 14).append(',').append(hy - 40).append(' ').append(cx).append(',').append(hy - 26)
+                .append(" Q").append(cx + 14).append(',').append(hy - 42).append(' ').append(cx + hw + 10).append(',').append(hy + 6)
+                .append(" L").append(cx + hw).append(',').append(hy - 12).append(" L").append(cx - hw).append(',').append(hy - 12).append(" Z\" fill=\"#1c1917\"/>");
+            svg.append("<path d=\"M").append(cx - hw + 3).append(',').append(hy + 5).append(" L").append(cx + hw - 3).append(',').append(hy + 5)
+                .append(" L").append(cx).append(',').append(hy + 28).append(" Z\" fill=\"#1c1917\"/>");
         } else if ("sololeveling".equals(universe) || "deathnote".equals(universe) || "demonslayer".equals(universe)) {
             // Sharp dark spiky anime bangs + brooding lock
             String hair = "demonslayer".equals(universe) ? "#450a0a" : "#090d16";
@@ -481,7 +578,7 @@ public class ComicSvgArtRenderer {
                 .append(cx - 10).append(',').append(hy - 8)
                 .append("\" fill=\"").append(hair).append("\"/>");
         } else {
-            // Heroic dark flowing waves / royal warrior beard
+            // Heroic dark flowing waves / warrior beard
             svg.append("<path d=\"M").append(cx - hw - 8).append(',').append(hy + 12)
                 .append(" Q").append(cx).append(',').append(hy - 38).append(' ').append(cx + hw + 8).append(',').append(hy + 12)
                 .append(" L").append(cx + hw).append(',').append(hy - 12).append(" L").append(cx - hw).append(',').append(hy - 12).append(" Z\" fill=\"#110c08\"/>");
@@ -569,6 +666,7 @@ public class ComicSvgArtRenderer {
             case "rrr" -> new GenrePalette("#0c4a6e", "#c2410c", "#1c1917", "#fb923c", "#38bdf8", "#f8fafc", "#1e293b");
             case "kgf" -> new GenrePalette("#1c1917", "#78350f", "#090706", "#facc15", "#d97706", "#fef08a", "#292524");
             case "kalki", "matrix" -> new GenrePalette("#022c22", "#064e3b", "#020617", "#34d399", "#06b6d4", "#d1fae5", "#0f172a");
+            case "spiderman" -> new GenrePalette("#1e3a8a", "#991b1b", "#090d16", "#f8fafc", "#2563eb", "#f8fafc", "#172554");
             case "avengers" -> new GenrePalette("#0f172a", "#450a0a", "#090d16", "#38bdf8", "#dc2626", "#f8fafc", "#1e293b");
             case "interstellar" -> new GenrePalette("#020617", "#0f172a", "#000000", "#fbbf24", "#38bdf8", "#f8fafc", "#1e293b");
             case "three_idiots" -> new GenrePalette("#1e3a8a", "#0284c7", "#0f172a", "#facc15", "#e11d48", "#f8fafc", "#1e293b");

@@ -135,6 +135,15 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await expect(page.locator('#detected-lang-badge')).toHaveText('KOTLIN', { timeout: 15000 });
     await expect(page.locator('#comic-grid')).toContainText('Rocky Bhai');
 
+    // 9c. Test Kannada (kn) + Spider-Man + Comedy genre
+    await page.selectOption('#select-spoken-lang', 'kn');
+    await page.selectOption('#select-genre', 'slice_of_life');
+    await page.selectOption('#select-universe', 'spiderman');
+    await page.fill('#code-input', 'int x = 10 / 0;');
+    await page.click('#btn-analyze');
+    await expect(page.locator('#comic-grid')).toContainText('Peter Parker', { timeout: 15000 });
+    await expect(page.locator('#error-summary-text')).toContainText(/ಸಾಲು|Zero|Division/i);
+
     // 10. Test Mobile Responsiveness at 375px (zero horizontal overflow)
     await page.setViewportSize({ width: 375, height: 812 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

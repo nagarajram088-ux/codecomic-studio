@@ -4,10 +4,10 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record PreferenceDto(
-    @Pattern(regexp = "^(?i)(en|hi|ja|ta|te|es|fr|de)$", message = "Invalid spokenLanguage.")
+    @Pattern(regexp = "^(?i)(en|hi|kn|ja|ta|te|es|fr|de)$", message = "Invalid spokenLanguage.")
     String spokenLanguage,
 
-    @Pattern(regexp = "^(?i)(auto|java|python|javascript|typescript|cpp|c\\+\\+|c|go|rust|sql)$", message = "Invalid preferredCodeLanguage.")
+    @Pattern(regexp = "^(?i)([a-z0-9+#._-]{1,24})?$", message = "Invalid preferredCodeLanguage.")
     String preferredCodeLanguage,
 
     @Pattern(regexp = "^(?i)(anime_manga|movie_comic)$", message = "Invalid storyFormat.")
@@ -17,7 +17,7 @@ public record PreferenceDto(
     String favoriteGenre,
 
     @Pattern(
-        regexp = "^(?i)(auto|baahubali|rrr|kgf|kalki|pushpa_jawan|three_idiots|avengers|matrix|interstellar|inception|naruto|onepiece|sololeveling|deathnote|demonslayer|aot)$",
+        regexp = "^(?i)(auto|baahubali|rrr|kgf|kalki|pushpa_jawan|three_idiots|avengers|spiderman|matrix|interstellar|inception|naruto|onepiece|sololeveling|deathnote|demonslayer|aot)$",
         message = "Invalid storyUniverse."
     )
     String storyUniverse,

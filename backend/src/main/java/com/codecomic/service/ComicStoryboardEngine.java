@@ -21,7 +21,7 @@ public class ComicStoryboardEngine {
         "baahubali", "rrr", "kgf", "kalki", "pushpa_jawan", "three_idiots"
     );
     private static final List<String> HOLLYWOOD_ROTATION = List.of(
-        "avengers", "matrix", "interstellar", "inception"
+        "spiderman", "avengers", "matrix", "interstellar", "inception"
     );
     private static final List<String> ANIME_ROTATION = List.of(
         "naruto", "onepiece", "sololeveling", "deathnote", "demonslayer", "aot"
@@ -66,49 +66,57 @@ public class ComicStoryboardEngine {
             : firstNonBlankLine(analysis.fixedCode());
 
         UniverseProfile profile = profileForUniverse(universe);
-        String worldLead = universeOpening(profile, analysis.detectedLanguage(), heroSymbol, concept.title());
-        String worldEnd = universeConclusion(profile, concept.title(), concept.metaphorBreakthrough());
+        GenreBeat mood = genreBeatFor(favoriteGenre);
+        String worldLead = universeOpening(profile, analysis.detectedLanguage(), heroSymbol, concept.title(), mood);
+        String worldEnd = universeConclusion(profile, concept.title(), concept.metaphorBreakthrough(), mood);
 
         String p1Dialogue = isStack
             ? concept.metaphorSetup()
-            : profile.catchphrase() + " " + concept.metaphorSetup();
-        String p1Sfx = profile.sfx1();
+            : mood.p1Hook() + " " + profile.catchphrase();
+        String p1Sfx = mood.sfx1() != null ? mood.sfx1() : profile.sfx1();
 
-        String p2Title = isStack ? "1. PUSH() — Add to the Top" : "1. " + heroSymbol + " in " + profile.worldName();
+        String p2Title = isStack ? "1. PUSH() — Add to the Top" : mood.p2Title(heroSymbol, profile.worldName());
         String p2Dialogue = isStack
             ? profile.hero() + ": New item arrives in " + profile.worldName() + " — pushing onto the top!"
-            : String.format(localizationService.text(lang, "narrator_setup"), analysis.detectedLanguage().toUpperCase(Locale.ROOT), heroSymbol);
+            : mood.p2Dialogue(profile.hero(), heroSymbol, analysis.detectedLanguage());
         String p2Caption = isStack
             ? profile.hero() + " locks the latest item at the top!"
-            : profile.hero() + " initializes `" + heroSymbol + "` inside " + profile.worldName() + ".";
+            : String.format(localizationService.text(lang, "narrator_setup"), analysis.detectedLanguage().toUpperCase(Locale.ROOT), heroSymbol);
 
         String p3Title = isStack
             ? (isClean ? "2. POP() — Remove the Top" : "2. POP() / " + analysis.primaryErrorType() + "!")
             : (isClean ? localizationService.text(lang, "scene_2_clean")
                 : String.format(localizationService.text(lang, "scene_2_bug"), analysis.primaryErrorType()));
         String p3Dialogue = topDiag != null
-            ? profile.villain() + " strikes with " + topDiag.title() + ": " + topDiag.explanation()
-            : (isStack ? profile.hero() + " releases only the topmost item — never disturbing what sits below!" : concept.explanation());
+            ? mood.p3BugDialogue(profile.villain(), topDiag.title(), topDiag.explanation())
+            : (isStack
+                ? profile.hero() + " releases only the topmost item — never disturbing what sits below!"
+                : mood.p3CleanDialogue(profile.hero(), heroSymbol, concept.explanation()));
         String p3Caption = isClean
-            ? profile.worldName() + ": Last in comes out first — invariant holds!"
-            : "Line " + bugLine + ": " + bugExcerpt;
-        String p3Sfx = isStack ? "SHRAK!" : (isClean ? "SHING!" : (isMovie ? "CRASH!" : "ドゴォ!"));
+            ? (isStack ? profile.worldName() + ": Last in comes out first — invariant holds!"
+                : profile.worldName() + ": `" + heroSymbol + "` runs cleanly with zero exceptions!")
+            : String.format(localizationService.text(lang, "narrator_climax"), analysis.primaryErrorType(), bugLine);
+        String p3Sfx = isStack ? "SHRAK!" : (isClean ? mood.sfxClean() : (isMovie ? mood.sfxBugMovie() : mood.sfxBugAnime()));
 
         String p4Title = isStack ? "3. PEEK() / TOP() — Just Look" : String.format(localizationService.text(lang, "scene_3"), concept.title());
         String p4Dialogue = isStack
             ? profile.mentor() + ": Peek without popping! Inspecting `" + heroSymbol + "` leaves the sequence intact."
-            : profile.mentor() + ": " + concept.explanation();
-        String p4Caption = concept.metaphorBreakthrough();
-        String p4Sfx = isMovie ? "INSPECT!" : ("ja".equals(lang) ? "ピコーン!" : "FLASH!");
+            : mood.p4Dialogue(profile.mentor(), concept.explanation());
+        String p4Caption = String.format(localizationService.text(lang, "narrator_concept"), concept.title(), concept.metaphorBreakthrough());
+        String p4Sfx = mood.sfxInspect();
 
         String p5Title = isStack ? "4. Overflow & Underflow Guards" : localizationService.text(lang, "scene_4");
+        String fixedPreview = firstDiffLine(analysis.fixedCode(), bugLine);
         String p5Dialogue = topDiag != null
-            ? profile.closer() + " counters: " + topDiag.fixHint()
-            : profile.closer() + ": Push past capacity causes Overflow; popping an empty frame causes Underflow!";
+            ? mood.p5FixDialogue(profile.closer(), topDiag.fixHint(), fixedPreview)
+            : (isStack
+                ? profile.closer() + ": Push past capacity causes Overflow; popping an empty frame causes Underflow!"
+                : mood.p5CleanDialogue(profile.closer(), heroSymbol, concept.metaphorBreakthrough()));
         String p5Caption = isStack
             ? "Overflow (Full Capacity)  |  Underflow (Empty Frame)"
-            : "Hazard: " + analysis.primaryErrorType() + "  |  Safe Guard Applied";
-        String p5Sfx = isStack ? "OVERFLOW!" : (isClean ? "GUARDED!" : "CRITICAL!");
+            : (isClean ? "Verified `" + heroSymbol + "`  |  Zero Runtime Risks"
+                : "Line " + bugLine + " Trap (" + analysis.primaryErrorType() + ")  |  Safe Guard Applied");
+        String p5Sfx = isStack ? "OVERFLOW!" : (isClean ? mood.sfxClean() : mood.sfxFix());
 
         String p6Title = localizationService.text(lang, "scene_6");
         String p6Sfx = isMovie ? "FINALE" : ("ja".equals(lang) ? "完!" : "LEVEL UP!");
@@ -184,13 +192,13 @@ public class ComicStoryboardEngine {
         };
     }
 
-    private String universeOpening(UniverseProfile p, String codeLang, String symbol, String conceptTitle) {
-        return p.openingLead() + " A critical " + codeLang.toUpperCase(Locale.ROOT)
-            + " mission unfolds around `" + symbol + "` — revealing: " + conceptTitle + "!";
+    private String universeOpening(UniverseProfile p, String codeLang, String symbol, String conceptTitle, GenreBeat mood) {
+        return p.openingLead() + " [" + mood.tag() + "] A " + codeLang.toUpperCase(Locale.ROOT)
+            + " mission unfolds around `" + symbol + "` — " + conceptTitle + "!";
     }
 
-    private String universeConclusion(UniverseProfile p, String conceptTitle, String breakthrough) {
-        return "Thus, " + conceptTitle + ": In " + p.worldName() + ", and in Computer Science — " + breakthrough;
+    private String universeConclusion(UniverseProfile p, String conceptTitle, String breakthrough, GenreBeat mood) {
+        return mood.finaleLead() + " " + conceptTitle + " in " + p.worldName() + ": " + breakthrough;
     }
 
     private ComicPanelDto buildPanel(
@@ -267,11 +275,11 @@ public class ComicStoryboardEngine {
                 "Kalki 2898 AD futuristic Indian cyber sci-fi aesthetics"
             );
             case "pushpa_jawan" -> new UniverseProfile(
-                "Indian Action • Jawan & Pushpa", "Blockbuster Mass Build",
-                "With swagger and precision, Vikram & Pushpa trace every corrupted state variable across the syndicate...",
-                "Jhukega Nahi — Clean logic never bows!", "MASS!", "BOOM!",
-                "Vikram Rathore", "Lead", "Kaleesha Bug", "Villain", "Azaad Sensei", "Planner", "Ready Build",
-                "Indian blockbuster stylish action thriller cinema"
+                "Pushpa • Red Sandalwood Syndicate", "Pushpa: Jhukega Nahi Build",
+                "With signature swagger, Allu Arjun as Pushpa Raj audits every state variable across the forest checkpost...",
+                "Pushpa name sunke flower samjha kya? Clean code fire hai!", "MASS!", "THAGGEDHE LE!",
+                "Pushpa Raj (Allu Arjun)", "Mass Icon", "Bhanwar Singh Bug", "Rival Officer", "Keshava Logic", "Strategist", "Fire Build",
+                "Pushpa movie cinema portrait of Allu Arjun as Pushpa Raj with beard, curly hair, and red sandalwood"
             );
             case "three_idiots" -> new UniverseProfile(
                 "3 Idiots • ICE Campus", "All Is Well Debug Lab",
@@ -280,12 +288,19 @@ public class ComicStoryboardEngine {
                 "Rancho", "Innovator", "Chatur Crammer", "Syntax Trap", "Farhan", "Partner", "Raju Fixed",
                 "3 Idiots vibrant Indian engineering college campus vibe"
             );
+            case "spiderman" -> new UniverseProfile(
+                "Spider-Man • Queens & NYC", "Spider-Man: Web-Slinger Debug",
+                "Swinging above Queens, Peter Parker (Tom Holland) spots his Spider-Sense tingling at a broken branch...",
+                "With great code comes great responsibility!", "THWIP!", "ZING!",
+                "Peter Parker (Spider-Man)", "Web-Slinger", "Green Goblin Glitch", "Chaos Foe", "MJ & Ned", "Tech Desk", "Doctor Strange",
+                "Tom Holland as Spider-Man in red-and-blue webbed suit swinging across New York City"
+            );
             case "avengers" -> new UniverseProfile(
-                "Marvel Avengers • Stark Tower", "Avengers: Endgame Build",
-                "Inside Stark Tower Lab, Tony & JARVIS detect an anomaly surging across the Arc Reactor bus...",
-                "JARVIS, isolate the execution thread!", "REPULSOR!", "WHIRR!",
-                "Tony Stark", "Iron Architect", "Ultron Bug", "AI Rogue", "JARVIS", "HUD Mentor", "Steve Clean",
-                "Marvel Avengers high-tech holographic Stark workshop art"
+                "Marvel Avengers • Stark Tower", "Avengers: Iron Man Endgame Build",
+                "Inside Stark Tower Lab, Tony Stark & JARVIS detect an anomaly surging across the Arc Reactor bus...",
+                "JARVIS, isolate the thread — I am Iron Man!", "REPULSOR!", "WHIRR!",
+                "Tony Stark (Iron Man)", "Iron Architect", "Ultron Bug", "AI Rogue", "JARVIS", "HUD Mentor", "Captain Rogers",
+                "Tony Stark in red-and-gold Iron Man armor with glowing blue Arc Reactor inside Stark Tower"
             );
             case "matrix" -> new UniverseProfile(
                 "The Matrix • Zion Code", "Matrix: Red-Pill Debugger",
@@ -352,12 +367,107 @@ public class ComicStoryboardEngine {
             );
             default -> new UniverseProfile(
                 "Mahishmati • Baahubali", "Chronicle of Mahishmati",
-                "In the mighty kingdom of Mahishmati, a fierce runtime crisis looms across the citadel ramparts...",
-                "Guard the realm with clean invariants!", "THUD!", "SHRAK!",
-                "Maharaaj Rex", "Code Sovereign", "Bhalla Bug", "Siege Fault", "Senapati", "Master Tactician", "Royal Guard",
-                "Baahubali epic Indian historical war cinema with golden shields"
+                "At the mighty Mahishmati citadel, Amarendra Baahubali (Prabhas) and Kattappa inspect the code ramparts...",
+                "Guard Mahishmati with unbreakable invariants!", "THUD!", "SHRAK!",
+                "Amarendra Baahubali (Prabhas)", "Mahishmati Sovereign", "Bhallaladeva Bug", "Siege Fault", "Kattappa", "Loyal Commander", "Sivagami Clean",
+                "Prabhas as Amarendra Baahubali in golden armor alongside Kattappa at Mahishmati palace"
             );
         };
+    }
+
+    private GenreBeat genreBeatFor(String favoriteGenre) {
+        return switch (favoriteGenre == null ? "" : favoriteGenre.toLowerCase(Locale.ROOT)) {
+            case "slice_of_life" -> new GenreBeat(
+                "COMEDY", "HAHA!", "BONK!", "FACEPALM!", "OOPS!", "CHILL!", "NICE!",
+                "Wait—seriously?! Who wrote this line without coffee?!",
+                "Step 1: %s's Comedy Setup",
+                (hero, sym, lang) -> hero + " laughs: Relax! `" + sym + "` in " + lang + " looks totally harmless... right?",
+                (v, t, e) -> v + " slips on a banana peel with " + t + "! (" + e + ")",
+                (h, sym, exp) -> h + " high-fives `" + sym + "`: zero bugs! " + exp,
+                (m, exp) -> m + " chuckles: Here is the punchline behind this logic — " + exp,
+                (c, hint, fix) -> c + " grins: Easy fix! " + hint + " -> `" + fix + "`",
+                (c, sym, br) -> c + " grabs snacks: `" + sym + "` is spotless! " + br,
+                "Moral of the sitcom:"
+            );
+            case "detective_noir" -> new GenreBeat(
+                "MYSTERY", "CLUE!", "SNAP!", "SUSPECT!", "GASP!", "SOLVED!", "VERIFIED!",
+                "Every bug leaves fingerprints in the stack trace...",
+                "1. Crime Scene: %s",
+                (hero, sym, lang) -> hero + " opens the case file on " + lang + " symbol `" + sym + "`.",
+                (v, t, e) -> "Suspect " + v + " tampered with " + t + ": " + e,
+                (h, sym, exp) -> h + " clears `" + sym + "` of all suspicion: " + exp,
+                (m, exp) -> m + " examines the forensic evidence: " + exp,
+                (c, hint, fix) -> c + " cracks the alibi: " + hint + " (`" + fix + "`)",
+                (c, sym, br) -> c + " stamps Case Closed on `" + sym + "`: " + br,
+                "Case Closed —"
+            );
+            case "cyberpunk_scifi" -> new GenreBeat(
+                "CYBER", "BOOT!", "PING!", "GLITCH!", "ALERT!", "PATCHED!", "ONLINE!",
+                "Neural firewall online — scanning memory sectors...",
+                "1. Neural Uplink: %s",
+                (hero, sym, lang) -> hero + " jacks into the " + lang + " matrix via `" + sym + "`.",
+                (v, t, e) -> "Rogue daemon " + v + " triggers " + t + ": " + e,
+                (h, sym, exp) -> h + " syncs cyber-node `" + sym + "`: " + exp,
+                (m, exp) -> m + " decodes the telemetry stream: " + exp,
+                (c, hint, fix) -> c + " deploys hot-patch: " + hint + " -> `" + fix + "`",
+                (c, sym, br) -> c + " locks the grid around `" + sym + "`: " + br,
+                "System Hardened —"
+            );
+            case "fantasy_quest" -> new GenreBeat(
+                "EPIC", "CLANG!", "SWOOSH!", "CURSE!", "CRACK!", "WARD!", "BLESSED!",
+                "By royal decree, no cursed instruction shall pass!",
+                "1. Royal Scroll: %s",
+                (hero, sym, lang) -> hero + " unrolls the ancient " + lang + " scroll of `" + sym + "`.",
+                (v, t, e) -> v + " unleashes the curse of " + t + ": " + e,
+                (h, sym, exp) -> h + " blesses `" + sym + "` with clean runes: " + exp,
+                (m, exp) -> m + " translates the citadel prophecy: " + exp,
+                (c, hint, fix) -> c + " forges the counter-ward: " + hint + " (`" + fix + "`)",
+                (c, sym, br) -> c + " seals `" + sym + "` in gold: " + br,
+                "Kingdom Decree —"
+            );
+            case "space_opera" -> new GenreBeat(
+                "COSMIC", "WARP!", "THRUST!", "BREACH!", "MAYDAY!", "STABLE!", "ORBIT!",
+                "Telemetry check across the event horizon...",
+                "1. Launch Pad: %s",
+                (hero, sym, lang) -> hero + " ignites " + lang + " thrusters for `" + sym + "`.",
+                (v, t, e) -> "Hull breach from " + v + " (" + t + "): " + e,
+                (h, sym, exp) -> h + " aligns orbital course for `" + sym + "`: " + exp,
+                (m, exp) -> m + " computes the warp equation: " + exp,
+                (c, hint, fix) -> c + " seals the airlock: " + hint + " (`" + fix + "`)",
+                (c, sym, br) -> c + " confirms smooth orbit for `" + sym + "`: " + br,
+                "Mission Log —"
+            );
+            default -> new GenreBeat(
+                "ACTION", null, "FLASH!", "CRASH!", "ドゴォ!", "COUNTER!", "SHING!",
+                "Full power! Time to crush every runtime threat!",
+                "1. %s Enters the Arena",
+                (hero, sym, lang) -> hero + " steps onto the " + lang + " battlefield wielding `" + sym + "`!",
+                (v, t, e) -> v + " strikes with " + t + ": " + e,
+                (h, sym, exp) -> h + " powers up `" + sym + "` cleanly: " + exp,
+                (m, exp) -> m + " reveals the winning technique: " + exp,
+                (c, hint, fix) -> c + " counters with precision: " + hint + " -> `" + fix + "`",
+                (c, sym, br) -> c + " masters `" + sym + "`: " + br,
+                "Victory Lesson —"
+            );
+        };
+    }
+
+    @FunctionalInterface private interface TriText { String apply(String a, String b, String c); }
+    @FunctionalInterface private interface BiText { String apply(String a, String b); }
+
+    private record GenreBeat(
+        String tag, String sfx1, String sfxInspect, String sfxBugMovie, String sfxBugAnime, String sfxFix, String sfxClean,
+        String p1Hook, String p2TitleFmt,
+        TriText p2DialogueFn, TriText p3BugFn, TriText p3CleanFn, BiText p4Fn, TriText p5FixFn, TriText p5CleanFn,
+        String finaleLead
+    ) {
+        String p2Title(String sym, String world) { return String.format(p2TitleFmt, sym, world); }
+        String p2Dialogue(String hero, String sym, String lang) { return p2DialogueFn.apply(hero, sym, lang); }
+        String p3BugDialogue(String villain, String title, String exp) { return p3BugFn.apply(villain, title, exp); }
+        String p3CleanDialogue(String hero, String sym, String exp) { return p3CleanFn.apply(hero, sym, exp); }
+        String p4Dialogue(String mentor, String exp) { return p4Fn.apply(mentor, exp); }
+        String p5FixDialogue(String closer, String hint, String fix) { return p5FixFn.apply(closer, hint, fix); }
+        String p5CleanDialogue(String closer, String sym, String br) { return p5CleanFn.apply(closer, sym, br); }
     }
 
     private String firstNonBlankLine(String text) {

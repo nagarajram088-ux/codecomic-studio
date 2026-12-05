@@ -16,8 +16,8 @@ public record AnalyzeCodeRequest(
     String codeLanguage,
 
     @Pattern(
-        regexp = "^(?i)(en|hi|ja|ta|te|es|fr|de)?$",
-        message = "Supported spokenLanguage codes: en, hi, ja, ta, te, es, fr, de."
+        regexp = "^(?i)(en|hi|kn|ja|ta|te|es|fr|de)?$",
+        message = "Supported spokenLanguage codes: en, hi, kn, ja, ta, te, es, fr, de."
     )
     String spokenLanguage,
 
@@ -34,7 +34,7 @@ public record AnalyzeCodeRequest(
     String favoriteGenre,
 
     @Pattern(
-        regexp = "^(?i)(auto|baahubali|rrr|kgf|kalki|pushpa_jawan|three_idiots|avengers|matrix|interstellar|inception|naruto|onepiece|sololeveling|deathnote|demonslayer|aot)?$",
+        regexp = "^(?i)(auto|baahubali|rrr|kgf|kalki|pushpa_jawan|three_idiots|avengers|spiderman|matrix|interstellar|inception|naruto|onepiece|sololeveling|deathnote|demonslayer|aot)?$",
         message = "Unsupported storyUniverse value."
     )
     String storyUniverse,

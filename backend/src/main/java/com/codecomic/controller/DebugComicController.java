@@ -70,6 +70,7 @@ public class DebugComicController {
             ),
             "spokenLanguages", List.of(
                 Map.of("id", "en", "label", "English"),
+                Map.of("id", "kn", "label", "Kannada (ಕನ್ನಡ)"),
                 Map.of("id", "hi", "label", "Hindi (हिन्दी)"),
                 Map.of("id", "ja", "label", "Japanese (日本語)"),
                 Map.of("id", "ta", "label", "Tamil (தமிழ்)"),
@@ -83,31 +84,32 @@ public class DebugComicController {
                 Map.of("id", "movie_comic", "label", "Movie Comic")
             ),
             "genres", List.of(
-                Map.of("id", "shonen_battle", "label", "Shonen Battle"),
-                Map.of("id", "cyberpunk_scifi", "label", "Cyberpunk Sci-Fi"),
-                Map.of("id", "detective_noir", "label", "Detective Noir"),
-                Map.of("id", "fantasy_quest", "label", "Fantasy Quest"),
-                Map.of("id", "space_opera", "label", "Space Opera"),
-                Map.of("id", "slice_of_life", "label", "Slice of Life")
+                Map.of("id", "shonen_battle", "label", "Action / Battle"),
+                Map.of("id", "slice_of_life", "label", "Comedy / Campus"),
+                Map.of("id", "detective_noir", "label", "Mystery / Thriller"),
+                Map.of("id", "cyberpunk_scifi", "label", "Cyberpunk / Sci-Fi"),
+                Map.of("id", "fantasy_quest", "label", "Royal Epic / Fantasy"),
+                Map.of("id", "space_opera", "label", "Space / Cosmic")
             ),
             "universes", List.of(
                 Map.of("id", "auto", "category", "auto", "label", "Auto-Match Across All Movies & Anime"),
-                Map.of("id", "baahubali", "category", "indian_cinema", "label", "Baahubali (Mahishmati Epic)"),
-                Map.of("id", "rrr", "category", "indian_cinema", "label", "RRR (Fire & Water Action)"),
-                Map.of("id", "kgf", "category", "indian_cinema", "label", "KGF (El Dorado Gold Noir)"),
-                Map.of("id", "kalki", "category", "indian_cinema", "label", "Kalki 2898 AD (Kashi Cyber Sci-Fi)"),
-                Map.of("id", "pushpa_jawan", "category", "indian_cinema", "label", "Pushpa / Jawan (Indian Mass Thriller)"),
-                Map.of("id", "three_idiots", "category", "indian_cinema", "label", "3 Idiots (Bollywood Campus Comedy)"),
-                Map.of("id", "avengers", "category", "hollywood", "label", "Avengers / Iron Man (Hollywood MCU)"),
-                Map.of("id", "matrix", "category", "hollywood", "label", "The Matrix (Hollywood Cyberpunk)"),
-                Map.of("id", "interstellar", "category", "hollywood", "label", "Interstellar (Hollywood Space)"),
-                Map.of("id", "inception", "category", "hollywood", "label", "Inception (Hollywood Thriller)"),
-                Map.of("id", "naruto", "category", "anime", "label", "Naruto Shippuden (Anime)"),
-                Map.of("id", "onepiece", "category", "anime", "label", "One Piece (Anime)"),
-                Map.of("id", "sololeveling", "category", "anime", "label", "Solo Leveling (Anime / Manhwa)"),
-                Map.of("id", "deathnote", "category", "anime", "label", "Death Note (Anime Thriller)"),
-                Map.of("id", "demonslayer", "category", "anime", "label", "Demon Slayer (Anime)"),
-                Map.of("id", "aot", "category", "anime", "label", "Attack on Titan (Anime)")
+                Map.of("id", "baahubali", "category", "indian_cinema", "label", "Baahubali (Prabhas & Kattappa)"),
+                Map.of("id", "rrr", "category", "indian_cinema", "label", "RRR (Raju & Bheem)"),
+                Map.of("id", "kgf", "category", "indian_cinema", "label", "KGF (Rocky Bhai)"),
+                Map.of("id", "kalki", "category", "indian_cinema", "label", "Kalki 2898 AD (Bhairava)"),
+                Map.of("id", "pushpa_jawan", "category", "indian_cinema", "label", "Pushpa (Allu Arjun)"),
+                Map.of("id", "three_idiots", "category", "indian_cinema", "label", "3 Idiots (Rancho Comedy)"),
+                Map.of("id", "spiderman", "category", "hollywood", "label", "Spider-Man (Tom Holland)"),
+                Map.of("id", "avengers", "category", "hollywood", "label", "Avengers / Iron Man (Tony Stark)"),
+                Map.of("id", "matrix", "category", "hollywood", "label", "The Matrix (Neo)"),
+                Map.of("id", "interstellar", "category", "hollywood", "label", "Interstellar (Cooper)"),
+                Map.of("id", "inception", "category", "hollywood", "label", "Inception (Dom Cobb)"),
+                Map.of("id", "naruto", "category", "anime", "label", "Naruto Shippuden (Naruto)"),
+                Map.of("id", "onepiece", "category", "anime", "label", "One Piece (Luffy)"),
+                Map.of("id", "sololeveling", "category", "anime", "label", "Solo Leveling (Sung Jin-Woo)"),
+                Map.of("id", "deathnote", "category", "anime", "label", "Death Note (L & Kira)"),
+                Map.of("id", "demonslayer", "category", "anime", "label", "Demon Slayer (Tanjiro)"),
+                Map.of("id", "aot", "category", "anime", "label", "Attack on Titan (Levi)")
             )
         ));
     }

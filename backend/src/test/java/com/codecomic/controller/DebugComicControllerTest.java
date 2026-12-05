@@ -180,4 +180,28 @@ class DebugComicControllerTest {
             .andExpect(jsonPath("$.panels.length()").value(6))
             .andExpect(jsonPath("$.panels[0].characterName").value(org.hamcrest.Matchers.containsString("Rocky Bhai")));
     }
+
+    @Test
+    void supportsKannadaTranslationAndSpiderManComedyGenre() throws Exception {
+        mockMvc.perform(post("/api/v1/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "code": "int x = 10 / 0;",
+                      "codeLanguage": "java",
+                      "spokenLanguage": "kn",
+                      "storyFormat": "movie_comic",
+                      "favoriteGenre": "slice_of_life",
+                      "storyUniverse": "spiderman",
+                      "generateAiArt": false
+                    }
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.spokenLanguage").value("kn"))
+            .andExpect(jsonPath("$.storyUniverse").value("spiderman"))
+            .andExpect(jsonPath("$.errorSummary").value(org.hamcrest.Matchers.containsString("ಸಾಲು")))
+            .andExpect(jsonPath("$.logicConceptTitle").value(org.hamcrest.Matchers.containsString("ಗಣಿತ")))
+            .andExpect(jsonPath("$.panels[0].characterName").value(org.hamcrest.Matchers.containsString("Peter Parker")))
+            .andExpect(jsonPath("$.panels[0].sfxText").value("HAHA!"));
+    }
 }
