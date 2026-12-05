@@ -106,7 +106,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     // 8. Test History Drawer & Load + Delete Roundtrip
     await page.click('#btn-open-history');
     await expect(page.locator('#history-drawer')).toHaveAttribute('aria-hidden', 'false');
-    await expect(page.locator('#history-body')).toContainText('MANGA CHAPTER');
+    await expect(page.locator('#history-body')).toContainText('Load Comic');
     const deleteButtons = page.locator('#history-body button', { hasText: 'Delete' });
     const countBeforeDelete = await deleteButtons.count();
     expect(countBeforeDelete).toBeGreaterThan(0);
