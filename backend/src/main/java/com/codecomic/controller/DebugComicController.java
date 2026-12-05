@@ -266,9 +266,11 @@ public class DebugComicController {
                 continue;
             }
             String sfx = blankFallback(ai.sfxText(), base.sfxText());
-            String charName = blankFallback(ai.characterName(), base.characterName());
-            String secondaryChar = blankFallback(ai.secondaryCharacterName(), base.secondaryCharacterName());
-            String secondaryLine = blankFallback(ai.secondaryDialogue(), base.secondaryDialogue());
+            String charName = base.characterName();
+            String secondaryChar = base.secondaryCharacterName();
+            String secondaryLine = (secondaryChar != null && !secondaryChar.isBlank())
+                ? blankFallback(ai.secondaryDialogue(), base.secondaryDialogue())
+                : null;
             String updatedSvg = (ai.customSvg() != null && !ai.customSvg().isBlank())
                 ? ai.customSvg()
                 : svgRenderer.renderPanelSvg(

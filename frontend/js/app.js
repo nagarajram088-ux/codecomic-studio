@@ -328,16 +328,20 @@ async function runAnalyze() {
   const seq = ++appState.requestSeq;
 
   setLoadingState(true);
+  const spokenLang = el.selectSpoken?.value || appState.prefs.spokenLanguage;
+  const codeLang = el.selectCode?.value || appState.prefs.preferredCodeLanguage;
+  const favoriteGenre = el.selectGenre?.value || appState.prefs.favoriteGenre;
+  const storyUniverse = el.selectUniverse?.value || appState.prefs.storyUniverse || 'auto';
   try {
     const result = await analyzeCode({
       code,
       inputMode: isStory ? 'story' : 'code',
       storyTopic,
-      codeLanguage: appState.prefs.preferredCodeLanguage,
-      spokenLanguage: appState.prefs.spokenLanguage,
+      codeLanguage: codeLang,
+      spokenLanguage: spokenLang,
       storyFormat: appState.prefs.storyFormat,
-      favoriteGenre: appState.prefs.favoriteGenre,
-      storyUniverse: appState.prefs.storyUniverse || 'auto',
+      favoriteGenre,
+      storyUniverse,
       generateAiArt: el.chkAiArt.checked,
       saveToHistory: true
     }, controller.signal);
