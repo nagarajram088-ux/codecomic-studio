@@ -87,7 +87,7 @@ class DebugComicControllerTest {
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.detectedLanguage").value("python"))
-            .andExpect(jsonPath("$.panels.length()").value(6))
+            .andExpect(jsonPath("$.panels.length()").value(7))
             .andReturn();
 
         JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
@@ -177,7 +177,8 @@ class DebugComicControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.detectedLanguage").value("kotlin"))
             .andExpect(jsonPath("$.storyUniverse").value("kgf"))
-            .andExpect(jsonPath("$.panels.length()").value(6))
+            .andExpect(jsonPath("$.visualStyle").value("indian_graphic_novel"))
+            .andExpect(jsonPath("$.panels.length()").value(7))
             .andExpect(jsonPath("$.panels[0].characterName").value(org.hamcrest.Matchers.containsString("Rocky Bhai")));
     }
 
@@ -199,9 +200,50 @@ class DebugComicControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.spokenLanguage").value("kn"))
             .andExpect(jsonPath("$.storyUniverse").value("spiderman"))
+            .andExpect(jsonPath("$.visualStyle").value("western_comic"))
             .andExpect(jsonPath("$.errorSummary").value(org.hamcrest.Matchers.containsString("ಸಾಲು")))
             .andExpect(jsonPath("$.logicConceptTitle").value(org.hamcrest.Matchers.containsString("ಗಣಿತ")))
             .andExpect(jsonPath("$.panels[0].characterName").value(org.hamcrest.Matchers.containsString("Peter Parker")))
             .andExpect(jsonPath("$.panels[0].sfxText").value("HAHA!"));
+    }
+
+    @Test
+    void supportsStoryModeAndBlankTopicForDeathNoteAndBaahubali() throws Exception {
+        mockMvc.perform(post("/api/v1/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "inputMode": "story",
+                      "storyTopic": "Explain Binary Search trees and logarithmic speed",
+                      "spokenLanguage": "en",
+                      "favoriteGenre": "detective_noir",
+                      "storyUniverse": "deathnote"
+                    }
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.detectedLanguage").value("topic"))
+            .andExpect(jsonPath("$.visualStyle").value("anime_manga"))
+            .andExpect(jsonPath("$.panels.length()").value(7))
+            .andExpect(jsonPath("$.panels[0].characterName").value(org.hamcrest.Matchers.containsString("L Lawliet")))
+            .andExpect(jsonPath("$.panels[0].secondaryCharacterName").value(org.hamcrest.Matchers.containsString("Ryuk")))
+            .andExpect(jsonPath("$.panels[4].characterName").value(org.hamcrest.Matchers.containsString("Light Yagami")));
+
+        mockMvc.perform(post("/api/v1/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "inputMode": "story",
+                      "storyTopic": "",
+                      "spokenLanguage": "en",
+                      "favoriteGenre": "fantasy_quest",
+                      "storyUniverse": "baahubali"
+                    }
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.detectedLanguage").value("story"))
+            .andExpect(jsonPath("$.visualStyle").value("indian_graphic_novel"))
+            .andExpect(jsonPath("$.panels.length()").value(7))
+            .andExpect(jsonPath("$.panels[0].characterName").value(org.hamcrest.Matchers.containsString("Baahubali")))
+            .andExpect(jsonPath("$.panels[0].secondaryCharacterName").value(org.hamcrest.Matchers.containsString("Kattappa")));
     }
 }

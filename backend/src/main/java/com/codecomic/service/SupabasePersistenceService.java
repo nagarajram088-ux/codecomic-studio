@@ -327,6 +327,13 @@ public class SupabasePersistenceService {
                         boolean hasAiImage = sanitizedPanels.stream()
                             .anyMatch(p -> p.aiImageDataUrl() != null && !p.aiImageDataUrl().isBlank());
 
+                        String visualStyle = svgRenderer.visualStyleForUniverse(universe);
+                        String comicSubtitle = switch (visualStyle) {
+                            case "indian_graphic_novel" -> "7-Panel Indian Graphic Novel";
+                            case "western_comic" -> "7-Panel Superhero Comic Spread";
+                            default -> "7-Panel Anime & Manga Spread";
+                        };
+
                         AnalyzeCodeResponse loaded = new AnalyzeCodeResponse(
                             UUID.fromString(n.path("id").asText()),
                             n.path("share_slug").asText(),
@@ -345,7 +352,8 @@ public class SupabasePersistenceService {
                             conceptParts.length > 0 ? conceptParts[0] : "Code Logic",
                             conceptParts.length > 1 ? conceptParts[1] : conceptRaw,
                             n.path("comic_title").asText(),
-                            "movie_comic".equals(storyFormat) ? "6-Panel Cinema Spread" : "6-Panel Manga Spread",
+                            comicSubtitle,
+                            visualStyle,
                             sanitizedPanels,
                             n.path("ai_powered").asBoolean(false),
                             hasAiImage,
@@ -461,6 +469,8 @@ public class SupabasePersistenceService {
                 p.characterName(),
                 p.characterRole(),
                 p.dialogue(),
+                p.secondaryCharacterName(),
+                p.secondaryDialogue(),
                 p.narratorCaption(),
                 p.sfxText(),
                 p.codeOverlay(),
@@ -486,7 +496,8 @@ public class SupabasePersistenceService {
             .map(p -> p.aiImageDataUrl() != null && p.aiImageDataUrl().length() > 65_536
                 ? new ComicPanelDto(
                     p.panelNumber(), p.shotType(), p.chapterLabel(), p.sceneTitle(),
-                    p.characterName(), p.characterRole(), p.dialogue(), p.narratorCaption(),
+                    p.characterName(), p.characterRole(), p.dialogue(),
+                    p.secondaryCharacterName(), p.secondaryDialogue(), p.narratorCaption(),
                     p.sfxText(), p.codeOverlay(), p.visualPrompt(), p.svgArtwork(), null
                 )
                 : p)
@@ -496,7 +507,7 @@ public class SupabasePersistenceService {
             run.storyFormat(), run.favoriteGenre(), run.storyUniverse(), run.errorType(), run.severity(),
             run.errorSummary(), run.diagnostics(), run.originalCode(), run.fixedCode(),
             run.logicConceptKey(), run.logicConceptTitle(), run.logicConceptExplanation(),
-            run.comicTitle(), run.comicSubtitle(), compactPanels, run.aiPowered(),
+            run.comicTitle(), run.comicSubtitle(), run.visualStyle(), compactPanels, run.aiPowered(),
             run.aiArtworkGenerated(), run.latencyMs(), run.createdAt()
         );
     }

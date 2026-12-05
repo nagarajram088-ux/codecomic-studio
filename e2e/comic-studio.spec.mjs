@@ -30,7 +30,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
 
     await expect(modal).toBeHidden();
     await expect(page.locator('body')).toHaveClass(/theme-cinema/);
-    await expect(page.locator('#comic-edition-tag')).toContainText('6-Panel Cinema');
+    await expect(page.locator('#comic-edition-tag')).toContainText('7-Panel Cinema');
 
     // Reload verifies local + backend preference persistence without re-prompting onboarding
     await page.reload({ waitUntil: 'networkidle' });
@@ -42,16 +42,17 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.click('button[data-format="anime_manga"]');
     await expect(page.locator('body')).toHaveClass(/theme-manga/);
 
-    // Test epic Stack LIFO sample (6-panel comic page spread) & universe switching (Naruto + RRR + Avengers)
+    // Test epic Stack LIFO sample (7-panel comic page spread) & universe switching (Naruto + RRR + Avengers)
     await page.selectOption('#select-universe', 'naruto');
     await page.click('button[data-sample="stack-demo"]');
     await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('#comic-grid article')).toHaveCount(6);
+    await expect(page.locator('#comic-grid article')).toHaveCount(7);
     await expect(page.locator('#comic-grid')).toContainText('Naruto Uzumaki');
+    await expect(page.locator('#comic-grid')).toContainText('Kakashi Hatake');
     expect(await page.locator('#comic-grid svg animate, #comic-grid svg animateTransform').count()).toBeGreaterThan(0);
 
     await page.selectOption('#select-universe', 'rrr');
-    await expect(page.locator('#comic-grid')).toContainText('Alluri Raju', { timeout: 10000 });
+    await expect(page.locator('#comic-grid')).toContainText('Alluri Sitarama Raju', { timeout: 10000 });
 
     await page.selectOption('#select-universe', 'auto');
 
@@ -59,7 +60,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.click('button[data-sample="java-npe"]');
     await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('#detected-lang-badge')).toHaveText('JAVA');
-    await expect(page.locator('#comic-grid article')).toHaveCount(6);
+    await expect(page.locator('#comic-grid article')).toHaveCount(7);
     await expect(page.locator('#fixed-code-view')).toContainText('.equals(');
 
     // Verify Diff tab & Apply Fix button
@@ -72,7 +73,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     // 3. Test Real Java Compiler Compile-Error sample
     await page.click('button[data-sample="java-compile"]');
     await expect(page.locator('#severity-badge')).toHaveText(/Compile Error/i);
-    await expect(page.locator('#comic-grid article')).toHaveCount(6);
+    await expect(page.locator('#comic-grid article')).toHaveCount(7);
 
     // 4. Test Python Off-By-One & Missing Colon
     await page.click('button[data-sample="python-oob"]');
@@ -97,11 +98,11 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     // 7. Test Theater Focus Reader + Next/Prev Navigation
     await page.click('#btn-view-focus');
     await expect(page.locator('#comic-focus')).toBeVisible();
-    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 6');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 7');
     await page.click('#btn-next-panel');
-    await expect(page.locator('#focus-counter')).toHaveText('Panel 2 / 6');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 2 / 7');
     await page.click('#btn-prev-panel');
-    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 6');
+    await expect(page.locator('#focus-counter')).toHaveText('Panel 1 / 7');
 
     // 8. Test History Drawer & Load + Delete Roundtrip
     await page.click('#btn-open-history');
@@ -123,7 +124,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.selectOption('#select-spoken-lang', 'ta');
     await page.click('#btn-analyze');
     await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 15000 });
-    await expect(page.locator('#comic-grid article')).toHaveCount(6);
+    await expect(page.locator('#comic-grid article')).toHaveCount(7);
 
     // 9b. Switch back to Grid view & test Kotlin + KGF movie adherence on live UI
     await page.click('#btn-view-grid');
@@ -143,6 +144,27 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.click('#btn-analyze');
     await expect(page.locator('#comic-grid')).toContainText('Peter Parker', { timeout: 15000 });
     await expect(page.locator('#error-summary-text')).toContainText(/[\u0C80-\u0CFF]+/);
+
+    // 9d. Test Story / Educational Topic Mode (Death Note educational topic + Baahubali auto story)
+    await page.selectOption('#select-spoken-lang', 'en');
+    await page.selectOption('#select-genre', 'detective_noir');
+    await page.selectOption('#select-universe', 'deathnote');
+    await page.click('button[data-input-mode="story"]');
+    await page.fill('#story-topic-input', 'Explain Binary Search algorithm clearly');
+    await page.click('#btn-analyze');
+    await expect(page.locator('#comic-grid article')).toHaveCount(7, { timeout: 15000 });
+    await expect(page.locator('#comic-grid')).toContainText('L Lawliet');
+    await expect(page.locator('#comic-grid')).toContainText('Ryuk');
+    await expect(page.locator('#comic-grid')).toContainText('Light Yagami');
+
+    await page.selectOption('#select-genre', 'fantasy_quest');
+    await page.selectOption('#select-universe', 'baahubali');
+    await page.fill('#story-topic-input', '');
+    await page.click('#btn-analyze');
+    await expect(page.locator('#comic-grid')).toContainText('Amarendra Baahubali', { timeout: 15000 });
+    await expect(page.locator('#comic-grid')).toContainText('Kattappa');
+    await expect(page.locator('#comic-grid')).toContainText('Bhallaladeva');
+    await expect(page.locator('#comic-grid')).toHaveClass(/style-indian_graphic_novel/);
 
     // 10. Test Mobile Responsiveness at 375px (zero horizontal overflow)
     await page.setViewportSize({ width: 375, height: 812 });

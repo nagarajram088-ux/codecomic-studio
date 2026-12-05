@@ -1,4 +1,4 @@
-import { getOrCreateSessionToken, getSessionGeminiKey } from './state.js';
+import { getOrCreateSessionToken, getSessionCustomLlm, getSessionGeminiKey } from './state.js';
 
 const API_BASE = window.CODECOMIC_API_BASE || '';
 
@@ -12,6 +12,16 @@ function buildHeaders(path, extra = {}) {
     const geminiKey = getSessionGeminiKey();
     if (geminiKey) {
       headers['X-Gemini-Api-Key'] = geminiKey;
+    }
+    const customLlm = getSessionCustomLlm();
+    if (customLlm.key) {
+      headers['X-Custom-Llm-Key'] = customLlm.key;
+    }
+    if (customLlm.url) {
+      headers['X-Custom-Llm-Url'] = customLlm.url;
+    }
+    if (customLlm.model) {
+      headers['X-Custom-Llm-Model'] = customLlm.model;
     }
   }
   return headers;

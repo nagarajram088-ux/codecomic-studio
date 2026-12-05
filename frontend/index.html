@@ -146,16 +146,26 @@
       <div class="studio-card rounded-xl p-4 flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold">1. Paste Any Code Block</h2>
-            <p class="text-xs opacity-75">Try a sample or paste Java, Python, JS, C++, Go, Rust, SQL, Kotlin, Ruby, PHP, or any code</p>
+            <h2 id="input-card-heading" class="text-base font-bold">1. Paste Code or Write a Topic</h2>
+            <p id="input-card-sub" class="text-xs opacity-75">Switch between Code Debugging and Story / Educational Comic Mode (100% Free Forever)</p>
           </div>
           <span id="detected-lang-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-900 text-amber-300">
             AUTO
           </span>
         </div>
 
-        <!-- Sample Presets -->
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Sample buggy code snippets">
+        <!-- Input Mode Tabs -->
+        <div class="flex gap-2" role="tablist" aria-label="Comic creation mode">
+          <button type="button" role="tab" aria-selected="true" data-input-mode="code" class="mode-tab-btn is-active studio-btn-secondary min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold">
+            Code Debugger
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-input-mode="story" class="mode-tab-btn studio-btn-secondary min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold">
+            Story / Topic Mode
+          </button>
+        </div>
+
+        <!-- Sample Presets (Code Mode) -->
+        <div id="code-presets-bar" class="flex flex-wrap gap-1.5" role="group" aria-label="Sample buggy code snippets">
           <button type="button" data-sample="stack-demo" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Stack (LIFO Epic)</button>
           <button type="button" data-sample="java-npe" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Java NPE</button>
           <button type="button" data-sample="java-compile" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Java Syntax</button>
@@ -166,8 +176,16 @@
           <button type="button" data-sample="clean-py" class="sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Clean Code</button>
         </div>
 
-        <!-- Line-numbered editor container -->
-        <div class="code-editor-shell rounded-lg overflow-hidden border-2 border-slate-800 bg-[#0d1322] text-slate-100">
+        <!-- Story / Topic Presets -->
+        <div id="story-presets-bar" class="hidden flex flex-wrap gap-1.5" role="group" aria-label="Story and educational comic ideas">
+          <button type="button" data-story-sample="Explain Binary Search step by step with visual comparisons" class="story-chip sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Explain Binary Search</button>
+          <button type="button" data-story-sample="Explain Recursion and base cases through an epic training mission" class="story-chip sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Recursion Lesson</button>
+          <button type="button" data-story-sample="How HTTP requests and APIs work behind the scenes" class="story-chip sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">How HTTP APIs Work</button>
+          <button type="button" data-story-sample="" class="story-chip sample-chip px-2.5 py-1.5 rounded-md text-xs font-semibold">Auto Franchise Story (Blank)</button>
+        </div>
+
+        <!-- Line-numbered code editor container -->
+        <div id="code-editor-shell" class="code-editor-shell rounded-lg overflow-hidden border-2 border-slate-800 bg-[#0d1322] text-slate-100">
           <div class="flex items-center justify-between px-3 py-1.5 bg-[#151d33] border-b border-slate-700 text-[11px] font-mono text-slate-300">
             <span id="editor-filename">snippet.code</span>
             <span>Ctrl+Enter to Debug</span>
@@ -185,6 +203,20 @@
           </div>
         </div>
 
+        <!-- Story / Educational Topic Editor Container -->
+        <div id="story-topic-shell" class="hidden rounded-lg overflow-hidden border-2 border-slate-800 bg-[#0d1322] text-slate-100">
+          <div class="flex items-center justify-between px-3 py-1.5 bg-[#151d33] border-b border-slate-700 text-[11px] font-mono text-slate-300">
+            <span>story-prompt.txt</span>
+            <span>Leave blank for Auto Franchise Story</span>
+          </div>
+          <textarea
+            id="story-topic-input"
+            aria-label="Story or educational topic prompt"
+            class="w-full h-[270px] p-3.5 bg-transparent text-sm leading-relaxed text-slate-100 focus:outline-none resize-none overflow-auto"
+            placeholder="Optional: Enter a story idea or educational topic (e.g. 'Explain Binary Search' or 'The Battle for Mahishmati Gate'). Or leave blank to auto-create an original story using the selected franchise characters!"
+          ></textarea>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex items-center gap-2">
             <button id="btn-clear-code" type="button" class="studio-btn-secondary min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold">
@@ -192,7 +224,7 @@
             </button>
             <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
               <input id="chk-ai-art" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
-              <span>AI Panel Art (Gemini Free / Paid)</span>
+              <span>AI Enhanced Script (100% Free Tier)</span>
             </label>
           </div>
           <button id="btn-analyze" type="button" class="studio-btn-primary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-bold tracking-wide inline-flex items-center gap-2 shadow-md">
@@ -277,7 +309,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3 border-b pb-3 border-slate-500/20">
           <div>
             <span id="comic-edition-tag" class="inline-block px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-amber-400 text-slate-950 mb-1">
-              4-Koma Manga Edition
+              7-Panel Manga Edition
             </span>
             <h2 id="comic-title-heading" class="font-display text-2xl sm:text-3xl tracking-wide">
               Your Code Logic Story Appears Here
@@ -351,7 +383,7 @@
             <button id="btn-prev-panel" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold">
               &larr; Prev Panel
             </button>
-            <span id="focus-counter" class="text-sm font-mono font-bold">Panel 1 / 4</span>
+            <span id="focus-counter" class="text-sm font-mono font-bold">Panel 1 / 7</span>
             <button id="btn-next-panel" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold">
               Next Panel &rarr;
             </button>
@@ -481,22 +513,38 @@
     </div>
   </div>
 
-  <!-- Gemini API Key Settings Modal -->
+  <!-- Free AI API Settings Modal (Zero Billing Forever) -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="studio-modal w-full max-w-md rounded-2xl border-2 p-5 shadow-2xl">
+    <div class="studio-modal w-full max-w-md rounded-2xl border-2 p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2 mb-3">
         <div>
-          <h2 id="settings-title" class="text-lg font-bold">Gemini API Key (Free &amp; Paid Tiers)</h2>
-          <p class="text-xs opacity-75">Free-tier keys use <code>gemini-3.6-flash</code> / <code>gemini-3.1-flash-lite</code> / <code>gemini-3.5-flash-lite</code> for fast (~2-4s) custom stories + animated manga SVG scenes; billed keys also unlock <code>gemini-nano-banana-2.1</code> raster art. Auto-falls back to our unlimited Java 21 SVG engine if Google quotas trigger.</p>
+          <h2 id="settings-title" class="text-lg font-bold">Free AI Story Keys (Zero Billing)</h2>
+          <p class="text-xs opacity-75">100% Free Forever — no billing or paid APIs required! Add an optional Google AI Studio Free-Tier key or a Free OpenAI-compatible key (Groq, OpenRouter <code>:free</code>, Cerebras, NVIDIA NIM), or run unlimited offline/built-in Java vector manga art.</p>
         </div>
         <button id="btn-close-settings" type="button" aria-label="Close settings" class="min-w-[40px] min-h-[40px] rounded-lg border font-bold">&times;</button>
       </div>
       <form id="settings-form" class="space-y-3">
-        <label for="input-gemini-key" class="block text-xs font-bold uppercase tracking-wide">Paste Gemini API Key from aistudio.google.com/apikey</label>
-        <input id="input-gemini-key" type="password" autocomplete="new-password" placeholder="AIza..." class="studio-input w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm font-mono" />
-        <div class="flex justify-between gap-2">
-          <button id="btn-clear-key" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold">Clear Key</button>
-          <button id="btn-save-key" type="submit" class="studio-btn-primary min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold">Save Key</button>
+        <div>
+          <label for="input-gemini-key" class="block text-xs font-bold uppercase tracking-wide mb-1">Free Gemini API Key (Google AI Studio)</label>
+          <input id="input-gemini-key" type="password" autocomplete="new-password" placeholder="AIza..." class="studio-input w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm font-mono" />
+        </div>
+        <div>
+          <label for="input-custom-llm-key" class="block text-xs font-bold uppercase tracking-wide mb-1">Optional Free LLM Key (Groq / OpenRouter / Cerebras / NIM)</label>
+          <input id="input-custom-llm-key" type="password" autocomplete="new-password" placeholder="gsk_... or sk-or-... or csk-..." class="studio-input w-full min-h-[44px] px-3 py-2 rounded-lg border text-sm font-mono" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="input-custom-llm-url" class="block text-[11px] font-bold uppercase tracking-wide mb-1">Provider Endpoint (HTTPS)</label>
+            <input id="input-custom-llm-url" type="url" placeholder="Auto-detected or https://api.groq.com/..." class="studio-input w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border text-xs font-mono" />
+          </div>
+          <div>
+            <label for="input-custom-llm-model" class="block text-[11px] font-bold uppercase tracking-wide mb-1">Free Model ID</label>
+            <input id="input-custom-llm-model" type="text" placeholder="llama-3.3-70b-versatile" class="studio-input w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border text-xs font-mono" />
+          </div>
+        </div>
+        <div class="flex justify-between gap-2 pt-1">
+          <button id="btn-clear-key" type="button" class="studio-btn-secondary min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold">Clear Keys</button>
+          <button id="btn-save-key" type="submit" class="studio-btn-primary min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold">Save Free Settings</button>
         </div>
       </form>
     </div>

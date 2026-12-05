@@ -1,11 +1,10 @@
 package com.codecomic.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record AnalyzeCodeRequest(
-    @NotBlank(message = "Code snippet cannot be empty.")
     @Size(max = 25000, message = "Code snippet cannot exceed 25,000 characters.")
     String code,
 
@@ -39,9 +38,57 @@ public record AnalyzeCodeRequest(
     )
     String storyUniverse,
 
+    @Pattern(
+        regexp = "^(?i)(auto|code|story|topic)?$",
+        message = "Unsupported inputMode value."
+    )
+    String inputMode,
+
+    @Size(max = 2000, message = "Story topic cannot exceed 2,000 characters.")
+    String storyTopic,
+
     Boolean generateAiArt,
     Boolean saveToHistory
 ) {
+    public AnalyzeCodeRequest(
+        String code,
+        String codeLanguage,
+        String spokenLanguage,
+        String storyFormat,
+        String favoriteGenre,
+        String storyUniverse,
+        Boolean generateAiArt,
+        Boolean saveToHistory
+    ) {
+        this(code, codeLanguage, spokenLanguage, storyFormat, favoriteGenre, storyUniverse, "code", null, generateAiArt, saveToHistory);
+    }
+
+    @AssertTrue(message = "Code snippet cannot be empty.")
+    public boolean isInputValidForMode() {
+        if (isStoryMode()) {
+            return true;
+        }
+        return code != null && !code.isBlank();
+    }
+
+    public boolean isStoryMode() {
+        if (storyTopic != null && !storyTopic.isBlank()) {
+            return true;
+        }
+        return inputMode != null && ("story".equalsIgnoreCase(inputMode.trim()) || "topic".equalsIgnoreCase(inputMode.trim()));
+    }
+
+    public String normalizedTopic() {
+        if (storyTopic != null && !storyTopic.isBlank()) {
+            return storyTopic.trim();
+        }
+        return isStoryMode() && code != null ? code.trim() : "";
+    }
+
+    public String effectiveCode() {
+        return code == null ? "" : code;
+    }
+
     public String normalizedCodeLanguage() {
         if (codeLanguage == null || codeLanguage.isBlank()) {
             return "auto";

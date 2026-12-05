@@ -137,13 +137,13 @@ function createArtLayer(panel) {
 
 export function buildPanelElement(panel, isFocused = false) {
   const num = Number(panel.panelNumber || 1);
-  const isWide = num === 1 || num === 6;
+  const isWide = num === 1 || num >= 6;
+  const isCloseUp = num === 4;
 
   const card = document.createElement('article');
-  card.className = `comic-spread-panel${isWide ? ' md:col-span-2 is-wide-banner' : ''}${isFocused ? ' ring-4 ring-rose-500' : ''}`;
+  card.className = `comic-spread-panel${isWide ? ' md:col-span-2 is-wide-banner' : ''}${isCloseUp ? ' is-closeup-panel' : ''}${isFocused ? ' ring-4 ring-rose-500' : ''}`;
   card.tabIndex = 0;
 
-  // Numbered Top Header Bar (Panels 2..5 in graphic-novel spread; subtle banner bar on 1 & 6)
   if (!isWide) {
     const stepBar = document.createElement('div');
     stepBar.className = 'comic-step-bar flex items-center justify-between gap-2';
@@ -157,42 +157,48 @@ export function buildPanelElement(panel, isFocused = false) {
     card.appendChild(stepBar);
   }
 
-  // Visual Scene Art Layer (SVG or AI Nano Banana art)
   const artWrapper = document.createElement('div');
   artWrapper.className = 'relative flex-1 flex flex-col justify-between';
-  const bgArt = createArtLayer(panel);
-  artWrapper.appendChild(bgArt);
+  artWrapper.appendChild(createArtLayer(panel));
 
-  // Comic Dialogue, Parchment Narration & SFX Overlay Layer
   const overlay = document.createElement('div');
   overlay.className = 'comic-overlay-layer';
 
+  const makeBubble = (speakerName, speakerRole, text, isSecondary = false) => {
+    const bubble = document.createElement('div');
+    bubble.className = `speech-bubble-comic${isSecondary ? ' is-secondary' : ''}`;
+    const spk = document.createElement('strong');
+    spk.className = 'block text-[10px] uppercase tracking-wider text-rose-700 mb-0.5';
+    spk.textContent = speakerRole ? `${speakerName} (${speakerRole})` : speakerName;
+    const body = document.createElement('span');
+    body.textContent = text;
+    bubble.append(spk, body);
+    return bubble;
+  };
+
   if (num === 1) {
-    // Wide Opening Act: Top-left parchment box + character speech bubble + SFX burst
     const topFlex = document.createElement('div');
     topFlex.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2';
 
     const parchment = document.createElement('div');
-    parchment.className = 'parchment-box sm:max-w-[46%]';
+    parchment.className = 'parchment-box sm:max-w-[48%]';
     parchment.textContent = panel.narratorCaption;
-
-    const bubble = document.createElement('div');
-    bubble.className = 'speech-bubble-comic sm:max-w-[42%]';
-    const spk = document.createElement('strong');
-    spk.className = 'block text-[10px] uppercase tracking-wider text-rose-700 mb-0.5';
-    spk.textContent = `${panel.characterName} (${panel.characterRole})`;
-    const txt = document.createElement('span');
-    txt.textContent = panel.dialogue;
-    bubble.append(spk, txt);
 
     const sfx = document.createElement('div');
     sfx.className = 'comic-sfx-stamp shrink-0 self-end sm:self-center px-1';
     sfx.textContent = panel.sfxText;
 
-    topFlex.append(parchment, bubble, sfx);
+    topFlex.append(parchment, sfx);
     overlay.appendChild(topFlex);
-  } else if (num === 6) {
-    // Wide Finale Banner: Centered ornate parchment scroll summarizing the golden CS principle
+
+    const bubbleRow = document.createElement('div');
+    bubbleRow.className = panel.secondaryCharacterName && panel.secondaryDialogue ? 'dual-bubble-row' : '';
+    bubbleRow.appendChild(makeBubble(panel.characterName, panel.characterRole, panel.dialogue, false));
+    if (panel.secondaryCharacterName && panel.secondaryDialogue) {
+      bubbleRow.appendChild(makeBubble(panel.secondaryCharacterName, 'Response', panel.secondaryDialogue, true));
+    }
+    overlay.appendChild(bubbleRow);
+  } else if (num >= 7) {
     const finaleWrap = document.createElement('div');
     finaleWrap.className = 'flex flex-col sm:flex-row items-center justify-center gap-3 px-2 py-1';
 
@@ -204,10 +210,19 @@ export function buildPanelElement(panel, isFocused = false) {
     const scrollMoral = document.createElement('p');
     scrollMoral.className = 'text-xs sm:text-sm font-bold leading-snug text-stone-900';
     scrollMoral.textContent = panel.dialogue;
+    scrollBox.append(scrollTitle, scrollMoral);
+
+    if (panel.secondaryCharacterName && panel.secondaryDialogue) {
+      const replyLine = document.createElement('p');
+      replyLine.className = 'text-[11px] font-bold text-rose-700 mt-1';
+      replyLine.textContent = `${panel.secondaryCharacterName}: "${panel.secondaryDialogue}"`;
+      scrollBox.appendChild(replyLine);
+    }
+
     const scrollSub = document.createElement('p');
     scrollSub.className = 'text-[11px] font-medium text-stone-700 mt-1';
     scrollSub.textContent = panel.narratorCaption;
-    scrollBox.append(scrollTitle, scrollMoral, scrollSub);
+    scrollBox.appendChild(scrollSub);
 
     const sfx = document.createElement('div');
     sfx.className = 'comic-sfx-stamp shrink-0';
@@ -216,35 +231,31 @@ export function buildPanelElement(panel, isFocused = false) {
     finaleWrap.append(scrollBox, sfx);
     overlay.appendChild(finaleWrap);
   } else {
-    // Middle 2x2 Action Panels (Panels 2..5)
     const midTop = document.createElement('div');
     midTop.className = 'flex items-start justify-between gap-2';
 
-    const bubble = document.createElement('div');
-    bubble.className = 'speech-bubble-comic flex-1';
-    const spk = document.createElement('strong');
-    spk.className = 'block text-[10px] uppercase tracking-wider text-rose-700 mb-0.5';
-    spk.textContent = `${panel.characterName} • ${panel.characterRole}`;
-    const line = document.createElement('span');
-    line.textContent = panel.dialogue;
-    bubble.append(spk, line);
+    const bubbleGroup = document.createElement('div');
+    bubbleGroup.className = `flex-1 ${panel.secondaryCharacterName && panel.secondaryDialogue ? 'dual-bubble-row' : ''}`;
+    bubbleGroup.appendChild(makeBubble(panel.characterName, panel.characterRole, panel.dialogue, false));
+    if (panel.secondaryCharacterName && panel.secondaryDialogue) {
+      bubbleGroup.appendChild(makeBubble(panel.secondaryCharacterName, 'Reaction', panel.secondaryDialogue, true));
+    }
 
     const sfx = document.createElement('div');
-    sfx.className = `comic-sfx-stamp shrink-0 pt-1${num === 5 || num === 3 ? ' is-danger' : ''}`;
+    sfx.className = `comic-sfx-stamp shrink-0 pt-1${num === 5 || num === 6 ? ' is-danger' : ''}`;
     sfx.textContent = panel.sfxText;
 
-    midTop.append(bubble, sfx);
+    midTop.append(bubbleGroup, sfx);
 
-    if (num === 5) {
-      // Split Dual Alert Row matching Panel 4 "Overflow & Underflow / Hazard vs Guard"
+    if (num === 6) {
       const splitBadges = document.createElement('div');
       splitBadges.className = 'grid grid-cols-2 gap-1.5 text-[10px] font-bold text-center';
       const leftWarn = document.createElement('div');
       leftWarn.className = 'px-2 py-1 rounded bg-red-700 text-white border border-amber-300/60';
-      leftWarn.textContent = 'Limit / Trap Alert';
+      leftWarn.textContent = 'Challenge / Edge Alert';
       const rightWarn = document.createElement('div');
       rightWarn.className = 'px-2 py-1 rounded bg-emerald-700 text-white border border-amber-300/60';
-      rightWarn.textContent = panel.codeOverlay || 'Guarded Safe State';
+      rightWarn.textContent = panel.codeOverlay || 'Verified Guard';
       splitBadges.append(leftWarn, rightWarn);
       overlay.append(midTop, splitBadges);
     } else {
@@ -269,7 +280,7 @@ export function buildExportHtml(result) {
 
   const panelsMarkup = (result.panels || []).map((p) => {
     const num = Number(p.panelNumber || 1);
-    const wideStyle = (num === 1 || num === 6) ? 'grid-column:1 / -1;' : '';
+    const wideStyle = (num === 1 || num >= 6) ? 'grid-column:1 / -1;' : '';
     let artHtml = '';
     if (isSafeImageDataUrl(p.aiImageDataUrl)) {
       artHtml = `<img src="${escapeHtml(p.aiImageDataUrl)}" alt="${escapeHtml(p.sceneTitle)}" style="width:100%;display:block;max-height:260px;object-fit:cover;"/>`;
@@ -281,6 +292,9 @@ export function buildExportHtml(result) {
         artHtml = `<img src="${dataUri}" alt="${escapeHtml(p.sceneTitle)}" style="width:100%;display:block;max-height:260px;object-fit:cover;"/>`;
       }
     }
+    const secondaryHtml = (p.secondaryCharacterName && p.secondaryDialogue)
+      ? `<div style="background:#fef9c3;color:#110c08;border:2px solid #78350f;border-radius:12px;padding:7px 10px;font-size:13px;"><strong>${escapeHtml(p.secondaryCharacterName)}:</strong> "${escapeHtml(p.secondaryDialogue)}"</div>`
+      : '';
     return `
     <div style="${wideStyle}border:3px solid #2b180b;border-radius:10px;overflow:hidden;background:#1a120d;color:#f8fafc;">
       <div style="background:#1b1109;color:#fde68a;border-bottom:2px solid #d4a64a;padding:6px 10px;font-weight:800;font-size:13px;">${escapeHtml(p.sceneTitle)}</div>
@@ -289,6 +303,7 @@ export function buildExportHtml(result) {
         <div style="background:#fffdf8;color:#110c08;border:2px solid #110c08;border-radius:12px;padding:7px 10px;font-size:13px;">
           <strong>${escapeHtml(p.characterName)}:</strong> "${escapeHtml(p.dialogue)}"
         </div>
+        ${secondaryHtml}
         <div style="background:#f3dfb4;color:#1c1005;border:2px solid #2b180b;border-radius:6px;padding:6px 9px;font-size:12px;font-weight:600;">
           ${escapeHtml(p.narratorCaption)} <span style="float:right;color:#b45309;font-weight:900;">${escapeHtml(p.sfxText)}</span>
         </div>
@@ -301,10 +316,10 @@ export function buildExportHtml(result) {
 <head><meta charset="utf-8"><title>${safeTitle}</title></head>
 <body style="font-family:system-ui,sans-serif;max-width:1040px;margin:24px auto;padding:0 16px;background:#f8f6f0;color:#0f172a;">
   <h1>${safeTitle}</h1>
-  <p><strong>Detected:</strong> ${escapeHtml(result.detectedLanguage)} | <strong>Error:</strong> ${escapeHtml(result.errorType)}</p>
+  <p><strong>Mode:</strong> ${escapeHtml(result.detectedLanguage)} | <strong>Focus:</strong> ${escapeHtml(result.errorType)}</p>
   <p>${safeConcept}</p>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#14100d;padding:12px;border-radius:12px;">${panelsMarkup}</div>
-  <h2>Fixed Code</h2>
+  <h2>Notes / Fixed Code</h2>
   <pre style="background:#0f172a;color:#6ee7b7;padding:16px;border-radius:8px;overflow:auto;">${escapeHtml(result.fixedCode)}</pre>
 </body></html>`;
 }

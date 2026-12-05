@@ -118,20 +118,30 @@ public class DebugComicController {
     public ResponseEntity<AnalyzeCodeResponse> analyzeAndBuildComic(
         @Valid @RequestBody AnalyzeCodeRequest request,
         @RequestHeader(value = "X-Session-Token", required = false) String sessionToken,
-        @RequestHeader(value = "X-Gemini-Api-Key", required = false) String requestApiKey
+        @RequestHeader(value = "X-Gemini-Api-Key", required = false) String requestApiKey,
+        @RequestHeader(value = "X-Custom-Llm-Key", required = false) String customLlmKey,
+        @RequestHeader(value = "X-Custom-Llm-Url", required = false) String customLlmUrl,
+        @RequestHeader(value = "X-Custom-Llm-Model", required = false) String customLlmModel
     ) {
         long startNs = System.nanoTime();
         String spokenLang = request.normalizedSpokenLanguage();
-        String storyFormat = request.normalizedStoryFormat();
         String genre = request.normalizedGenre();
         String requestedUniverse = request.normalizedUniverse();
+        boolean isStory = request.isStoryMode();
+        String effectiveInput = request.effectiveCode();
 
-        DebugAnalysisResult base = debugger.analyze(request.code(), request.normalizedCodeLanguage(), spokenLang);
-        String resolvedUniverse = storyboardEngine.resolveUniverse(
-            base, "movie_comic".equals(storyFormat), genre, requestedUniverse
-        );
-        List<ComicPanelDto> panels = storyboardEngine.buildPanels(base, spokenLang, storyFormat, genre, resolvedUniverse);
-        String comicTitle = storyboardEngine.buildComicTitle(base, storyFormat, genre, resolvedUniverse);
+        DebugAnalysisResult base = isStory
+            ? storyboardEngine.analyzeStoryTopic(request.normalizedTopic(), spokenLang, requestedUniverse, genre)
+            : debugger.analyze(effectiveInput, request.normalizedCodeLanguage(), spokenLang);
+
+        String storyFormat = request.normalizedStoryFormat();
+        boolean isMovie = "movie_comic".equals(storyFormat) || storyboardEngine.isCinemaUniverse(requestedUniverse);
+        String resolvedUniverse = storyboardEngine.resolveUniverse(base, isMovie, genre, requestedUniverse);
+        String visualStyle = storyboardEngine.visualStyleForUniverse(resolvedUniverse);
+        String effectiveFormat = "anime_manga".equals(visualStyle) ? "anime_manga" : "movie_comic";
+
+        List<ComicPanelDto> panels = storyboardEngine.buildPanels(base, spokenLang, effectiveFormat, genre, resolvedUniverse);
+        String comicTitle = storyboardEngine.buildComicTitle(base, effectiveFormat, genre, resolvedUniverse);
         String errorSummary = base.errorSummary();
         String fixedCode = base.fixedCode();
         String conceptTitle = base.logicConceptTitle();
@@ -140,17 +150,20 @@ public class DebugComicController {
         boolean aiPowered = false;
         boolean aiArtworkGenerated = false;
 
-        if (geminiAiService.isConfigured(requestApiKey)) {
+        if (geminiAiService.isConfigured(requestApiKey, customLlmKey)) {
             ComicStoryboardEngine.UniverseProfile universeProfile = storyboardEngine.profileForUniverse(resolvedUniverse);
             GeminiAiService.AiEnhancement ai = geminiAiService.enhanceDebuggingAndStory(
-                request.code(),
+                isStory ? request.normalizedTopic() : effectiveInput,
                 base,
                 spokenLang,
-                storyFormat,
+                effectiveFormat,
                 genre + " / " + resolvedUniverse,
                 universeProfile,
                 requestApiKey,
-                false
+                false,
+                customLlmKey,
+                customLlmUrl,
+                customLlmModel
             );
             if (ai != null) {
                 aiPowered = true;
@@ -159,39 +172,40 @@ public class DebugComicController {
                 conceptTitle = blankFallback(ai.logicConceptTitle(), conceptTitle);
                 conceptExplanation = blankFallback(ai.logicConceptExplanation(), conceptExplanation);
                 comicTitle = blankFallback(ai.comicTitle(), comicTitle);
-                panels = mergeAiPanels(panels, ai.panels(), storyFormat, genre, resolvedUniverse, base);
+                panels = mergeAiPanels(panels, ai.panels(), effectiveFormat, genre, resolvedUniverse, base);
                 aiArtworkGenerated = ai.panels().stream().anyMatch(p -> p.customSvg() != null && !p.customSvg().isBlank());
-            }
-            if (request.shouldGenerateAiArt()) {
-                panels = geminiAiService.generatePanelArtworkInParallel(panels, requestApiKey);
-                aiArtworkGenerated = aiArtworkGenerated
-                    || panels.stream().anyMatch(p -> p.aiImageDataUrl() != null && !p.aiImageDataUrl().isBlank());
             }
         }
 
         long latencyMs = Math.max(1, (System.nanoTime() - startNs) / 1_000_000L);
         UUID id = UUID.randomUUID();
         String shareSlug = id.toString().replace("-", "").substring(0, 10);
+        String subtitle = switch (visualStyle) {
+            case "indian_graphic_novel" -> "7-Panel Indian Graphic Novel";
+            case "western_comic" -> "7-Panel Superhero Comic Spread";
+            default -> "7-Panel Anime & Manga Spread";
+        };
 
         AnalyzeCodeResponse response = new AnalyzeCodeResponse(
             id,
             shareSlug,
             base.detectedLanguage(),
             spokenLang,
-            storyFormat,
+            effectiveFormat,
             genre,
             resolvedUniverse,
             base.primaryErrorType(),
             base.severity(),
             errorSummary,
             base.diagnostics(),
-            request.code(),
+            effectiveInput,
             fixedCode,
             base.logicConceptKey(),
             conceptTitle,
             conceptExplanation,
             comicTitle,
-            "movie_comic".equals(storyFormat) ? "6-Panel Cinema Spread" : "6-Panel Manga Spread",
+            subtitle,
+            visualStyle,
             panels,
             aiPowered,
             aiArtworkGenerated,
@@ -253,6 +267,8 @@ public class DebugComicController {
             }
             String sfx = blankFallback(ai.sfxText(), base.sfxText());
             String charName = blankFallback(ai.characterName(), base.characterName());
+            String secondaryChar = blankFallback(ai.secondaryCharacterName(), base.secondaryCharacterName());
+            String secondaryLine = blankFallback(ai.secondaryDialogue(), base.secondaryDialogue());
             String updatedSvg = (ai.customSvg() != null && !ai.customSvg().isBlank())
                 ? ai.customSvg()
                 : svgRenderer.renderPanelSvg(
@@ -267,6 +283,8 @@ public class DebugComicController {
                 charName,
                 base.characterRole(),
                 blankFallback(ai.dialogue(), base.dialogue()),
+                secondaryChar,
+                secondaryLine,
                 blankFallback(ai.narratorCaption(), base.narratorCaption()),
                 sfx,
                 base.codeOverlay(),

@@ -16,9 +16,11 @@ import {
 } from './renderer.js';
 import {
   defaultPreferences,
+  getSessionCustomLlm,
   getSessionGeminiKey,
   loadLocalPreferences,
   saveLocalPreferences,
+  setSessionCustomLlm,
   setSessionGeminiKey
 } from './state.js';
 
@@ -36,6 +38,7 @@ const SPOKEN_TO_BCP47 = {
 
 const appState = {
   prefs: { ...defaultPreferences },
+  inputMode: 'code',
   currentResult: null,
   viewMode: 'grid',
   focusIndex: 0,
@@ -55,6 +58,13 @@ const el = {
   selectGenre: document.getElementById('select-genre'),
   selectUniverse: document.getElementById('select-universe'),
   formatButtons: document.querySelectorAll('.format-pill'),
+  modeTabBtns: document.querySelectorAll('.mode-tab-btn'),
+  codePresetsBar: document.getElementById('code-presets-bar'),
+  storyPresetsBar: document.getElementById('story-presets-bar'),
+  codeEditorShell: document.getElementById('code-editor-shell'),
+  storyTopicShell: document.getElementById('story-topic-shell'),
+  storyTopicInput: document.getElementById('story-topic-input'),
+  storyChips: document.querySelectorAll('.story-chip'),
   codeInput: document.getElementById('code-input'),
   lineNumbers: document.getElementById('line-numbers'),
   editorFilename: document.getElementById('editor-filename'),
@@ -117,6 +127,9 @@ const el = {
   btnOpenSettings: document.getElementById('btn-open-settings'),
   btnCloseSettings: document.getElementById('btn-close-settings'),
   inputGeminiKey: document.getElementById('input-gemini-key'),
+  inputCustomLlmKey: document.getElementById('input-custom-llm-key'),
+  inputCustomLlmUrl: document.getElementById('input-custom-llm-url'),
+  inputCustomLlmModel: document.getElementById('input-custom-llm-model'),
   btnSaveKey: document.getElementById('btn-save-key'),
   btnClearKey: document.getElementById('btn-clear-key'),
   historyDrawer: document.getElementById('history-drawer'),
@@ -159,7 +172,22 @@ function applyPreferencesToUi(prefs) {
 
   const formatLabel = isMovie ? 'Movie Comic' : 'Anime/Manga';
   el.activeProfilePill.textContent = `${formatLabel} • ${appState.prefs.spokenLanguage.toUpperCase()}`;
-  el.comicEditionTag.textContent = isMovie ? '6-Panel Cinema Spread' : '6-Panel Manga Spread';
+  el.comicEditionTag.textContent = isMovie ? '7-Panel Cinema Spread' : '7-Panel Manga Spread';
+}
+
+function setInputMode(mode) {
+  appState.inputMode = mode === 'story' ? 'story' : 'code';
+  const isStory = appState.inputMode === 'story';
+  el.modeTabBtns.forEach((btn) => {
+    const active = btn.dataset.inputMode === appState.inputMode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  if (el.codePresetsBar) el.codePresetsBar.classList.toggle('hidden', isStory);
+  if (el.storyPresetsBar) el.storyPresetsBar.classList.toggle('hidden', !isStory);
+  if (el.codeEditorShell) el.codeEditorShell.classList.toggle('hidden', isStory);
+  if (el.storyTopicShell) el.storyTopicShell.classList.toggle('hidden', !isStory);
+  el.analyzeBtnLabel.textContent = isStory ? 'Generate Story Comic' : 'Debug & Generate Comic';
 }
 
 async function persistPreferences(prefs) {
@@ -239,10 +267,13 @@ function renderAnalysisResult(result) {
 
   el.conceptLessonCard.classList.remove('hidden');
   el.aiModePill.textContent = result.aiPowered
-    ? (result.aiArtworkGenerated ? 'Gemini AI + Art' : 'Gemini AI + SVG')
-    : 'Java 21 Engine';
+    ? 'Free AI + Java SVG'
+    : 'Free Java SVG Engine';
   el.conceptTitle.textContent = result.logicConceptTitle;
   el.conceptExplanation.textContent = result.logicConceptExplanation;
+
+  const visualStyleClass = `style-${result.visualStyle || 'anime_manga'}`;
+  el.comicGrid.className = `comic-page-sheet grid grid-cols-1 md:grid-cols-2 gap-3 ${visualStyleClass}`;
 
   el.btnShareComic.classList.remove('hidden');
   el.btnExportComic.classList.remove('hidden');
@@ -279,9 +310,12 @@ function renderComicPanels() {
 }
 
 async function runAnalyze() {
-  const code = el.codeInput.value;
-  if (!code.trim()) {
-    showToast('Please paste a code snippet or click a sample first.');
+  const isStory = appState.inputMode === 'story';
+  const code = isStory ? '' : el.codeInput.value;
+  const storyTopic = isStory && el.storyTopicInput ? el.storyTopicInput.value : '';
+
+  if (!isStory && !code.trim()) {
+    showToast('Please paste a code snippet or switch to Story / Topic Mode.');
     el.codeInput.focus();
     return;
   }
@@ -297,6 +331,8 @@ async function runAnalyze() {
   try {
     const result = await analyzeCode({
       code,
+      inputMode: isStory ? 'story' : 'code',
+      storyTopic,
       codeLanguage: appState.prefs.preferredCodeLanguage,
       spokenLanguage: appState.prefs.spokenLanguage,
       storyFormat: appState.prefs.storyFormat,
@@ -316,7 +352,7 @@ async function runAnalyze() {
     el.diagLoading.classList.add('hidden');
     el.comicLoading.classList.add('hidden');
     el.diagError.classList.remove('hidden');
-    el.diagErrorMsg.textContent = err.message || 'Unable to analyze code.';
+    el.diagErrorMsg.textContent = err.message || 'Unable to generate comic.';
     el.comicEmpty.classList.remove('hidden');
     el.btnShareComic.classList.add('hidden');
     el.btnExportComic.classList.add('hidden');
@@ -325,7 +361,9 @@ async function runAnalyze() {
       appState.isBusy = false;
       appState.abortController = null;
       el.btnAnalyze.disabled = false;
-      el.analyzeBtnLabel.textContent = 'Debug & Generate Comic';
+      el.analyzeBtnLabel.textContent = appState.inputMode === 'story'
+        ? 'Generate Story Comic'
+        : 'Debug & Generate Comic';
     }
   }
 }
@@ -474,10 +512,25 @@ function wireEvents() {
     }
   });
 
-  document.querySelectorAll('.sample-chip').forEach((btn) => {
+  el.modeTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setInputMode(btn.dataset.inputMode));
+  });
+
+  el.storyChips.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setInputMode('story');
+      if (el.storyTopicInput) {
+        el.storyTopicInput.value = btn.dataset.storySample || '';
+      }
+      runAnalyze();
+    });
+  });
+
+  document.querySelectorAll('.sample-chip[data-sample]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const sample = CODE_SAMPLES[btn.dataset.sample];
       if (!sample) return;
+      setInputMode('code');
       el.codeInput.value = sample.code;
       el.editorFilename.textContent = sample.filename;
       el.selectCode.value = 'auto';
@@ -491,6 +544,7 @@ function wireEvents() {
   el.btnRetryAnalyze.addEventListener('click', runAnalyze);
   el.btnQuickDemo.addEventListener('click', () => {
     const sample = CODE_SAMPLES['java-npe'];
+    setInputMode('code');
     el.codeInput.value = sample.code;
     el.editorFilename.textContent = sample.filename;
     updateLineNumbers();
@@ -498,6 +552,11 @@ function wireEvents() {
   });
 
   el.btnClearCode.addEventListener('click', () => {
+    if (appState.inputMode === 'story' && el.storyTopicInput) {
+      el.storyTopicInput.value = '';
+      el.storyTopicInput.focus();
+      return;
+    }
     el.codeInput.value = '';
     updateLineNumbers();
     el.codeInput.focus();
@@ -520,7 +579,7 @@ function wireEvents() {
   if (el.selectUniverse) {
     el.selectUniverse.addEventListener('change', () => {
       persistPreferences({ ...appState.prefs, storyUniverse: el.selectUniverse.value });
-      if (el.codeInput.value.trim()) {
+      if (appState.inputMode === 'story' || el.codeInput.value.trim()) {
         runAnalyze();
       }
     });
@@ -529,7 +588,7 @@ function wireEvents() {
   el.formatButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       persistPreferences({ ...appState.prefs, storyFormat: btn.dataset.format });
-      if (el.codeInput.value.trim()) runAnalyze();
+      if (appState.inputMode === 'story' || el.codeInput.value.trim()) runAnalyze();
     });
   });
 
@@ -650,31 +709,45 @@ function wireEvents() {
     if (el.codeInput.value.trim()) runAnalyze();
   });
 
-  // Gemini Settings Modal
+  // Free AI Settings Modal (Zero Billing Forever)
   el.btnOpenSettings.addEventListener('click', () => {
     el.inputGeminiKey.value = getSessionGeminiKey();
+    const custom = getSessionCustomLlm();
+    if (el.inputCustomLlmKey) el.inputCustomLlmKey.value = custom.key;
+    if (el.inputCustomLlmUrl) el.inputCustomLlmUrl.value = custom.url;
+    if (el.inputCustomLlmModel) el.inputCustomLlmModel.value = custom.model;
     openModal(el.settingsModal);
   });
   el.btnCloseSettings.addEventListener('click', () => closeModal(el.settingsModal));
   el.settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     setSessionGeminiKey(el.inputGeminiKey.value);
-    const hasKey = Boolean(getSessionGeminiKey());
+    setSessionCustomLlm({
+      key: el.inputCustomLlmKey ? el.inputCustomLlmKey.value : '',
+      url: el.inputCustomLlmUrl ? el.inputCustomLlmUrl.value : '',
+      model: el.inputCustomLlmModel ? el.inputCustomLlmModel.value : ''
+    });
+    const custom = getSessionCustomLlm();
+    const hasKey = Boolean(getSessionGeminiKey() || custom.key);
     el.chkAiArt.checked = hasKey;
-    el.engineBadge.textContent = hasKey ? 'Java 21 + Gemini AI' : 'Java 21 Engine';
+    el.engineBadge.textContent = hasKey ? 'Java 21 + Free AI' : 'Java 21 Free Engine';
     closeModal(el.settingsModal);
-    showToast(hasKey ? 'Gemini API key saved — generating AI manga!' : 'Cleared Gemini API key.');
-    if (hasKey && el.codeInput.value.trim()) {
+    showToast(hasKey ? 'Free AI key saved — regenerating comic!' : 'Free AI keys cleared.');
+    if (hasKey && (appState.inputMode === 'story' || el.codeInput.value.trim())) {
       runAnalyze();
     }
   });
   el.btnClearKey.addEventListener('click', () => {
     el.inputGeminiKey.value = '';
+    if (el.inputCustomLlmKey) el.inputCustomLlmKey.value = '';
+    if (el.inputCustomLlmUrl) el.inputCustomLlmUrl.value = '';
+    if (el.inputCustomLlmModel) el.inputCustomLlmModel.value = '';
     setSessionGeminiKey('');
+    setSessionCustomLlm({});
     el.chkAiArt.checked = false;
-    el.engineBadge.textContent = 'Java 21 Engine';
+    el.engineBadge.textContent = 'Java 21 Free Engine';
     closeModal(el.settingsModal);
-    showToast('Gemini API key cleared.');
+    showToast('All API keys cleared.');
   });
 
   // History Drawer
@@ -722,12 +795,14 @@ async function init() {
 
   try {
     const health = await fetchHealth();
-    const hasGemini = Boolean(health.geminiConfigured || getSessionGeminiKey());
-    el.engineBadge.textContent = hasGemini ? 'Java 21 + Gemini AI' : 'Java 21 Engine';
-    el.chkAiArt.checked = hasGemini;
+    const custom = getSessionCustomLlm();
+    const hasAi = Boolean(health.geminiConfigured || getSessionGeminiKey() || custom.key);
+    el.engineBadge.textContent = hasAi ? 'Java 21 + Free AI' : 'Java 21 Free Engine';
+    el.chkAiArt.checked = hasAi;
   } catch {
-    const hasSession = Boolean(getSessionGeminiKey());
-    el.engineBadge.textContent = hasSession ? 'Java 21 + Gemini AI' : 'Java 21 Engine';
+    const custom = getSessionCustomLlm();
+    const hasSession = Boolean(getSessionGeminiKey() || custom.key);
+    el.engineBadge.textContent = hasSession ? 'Java 21 + Free AI' : 'Java 21 Free Engine';
     el.chkAiArt.checked = hasSession;
   }
 
@@ -735,8 +810,14 @@ async function init() {
   if (shareSlug) {
     try {
       const shared = await fetchSharedComic(shareSlug);
-      el.codeInput.value = shared.originalCode;
-      updateLineNumbers();
+      if (shared.detectedLanguage === 'story' || shared.detectedLanguage === 'topic') {
+        setInputMode('story');
+        if (el.storyTopicInput) el.storyTopicInput.value = shared.originalCode;
+      } else {
+        setInputMode('code');
+        el.codeInput.value = shared.originalCode;
+        updateLineNumbers();
+      }
       renderAnalysisResult(shared);
       closeModal(el.onboardingModal);
     } catch {

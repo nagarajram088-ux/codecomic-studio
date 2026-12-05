@@ -22,6 +22,7 @@ public record AnalyzeCodeResponse(
     String logicConceptExplanation,
     String comicTitle,
     String comicSubtitle,
+    String visualStyle,
     List<ComicPanelDto> panels,
     boolean aiPowered,
     boolean aiArtworkGenerated,
@@ -56,7 +57,7 @@ public record AnalyzeCodeResponse(
             id, shareSlug, detectedLanguage, spokenLanguage, storyFormat, favoriteGenre,
             "auto", errorType, severity, errorSummary, diagnostics, originalCode, fixedCode,
             logicConceptKey, logicConceptTitle, logicConceptExplanation, comicTitle,
-            comicSubtitle, panels, aiPowered, aiArtworkGenerated, latencyMs, createdAt
+            comicSubtitle, "anime_manga", panels, aiPowered, aiArtworkGenerated, latencyMs, createdAt
         );
     }
 }

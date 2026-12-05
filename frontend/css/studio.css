@@ -217,7 +217,94 @@ body.theme-cinema .comic-panel-card {
 }
 
 .comic-spread-panel.is-wide-banner {
-  min-height: 215px;
+  min-height: 225px;
+}
+
+.comic-spread-panel.is-closeup-panel {
+  border-color: #f59e0b;
+  box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.22);
+}
+
+.comic-spread-panel.is-closeup-panel .comic-bg-layer svg {
+  height: 245px;
+}
+
+.dual-bubble-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+}
+
+@media (min-width: 640px) {
+  .dual-bubble-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.speech-bubble-comic.is-secondary {
+  background: #fef9c3;
+  border-color: #78350f;
+}
+
+.speech-bubble-comic.is-secondary::after {
+  left: auto;
+  right: 22px;
+}
+
+/* Franchise Category Art Direction Styles */
+.comic-page-sheet.style-indian_graphic_novel {
+  background: linear-gradient(180deg, #1b1109 0%, #2b180b 100%);
+  border: 4px solid #78350f;
+  box-shadow: 0 18px 40px -12px rgba(120, 53, 15, 0.65);
+}
+
+.comic-page-sheet.style-indian_graphic_novel .comic-step-bar {
+  background: linear-gradient(90deg, #2b180b, #451a03);
+  color: #fde68a;
+  border-bottom: 2px solid #eab308;
+}
+
+.comic-page-sheet.style-western_comic {
+  background: linear-gradient(180deg, #090d16 0%, #172554 100%);
+  border: 4px solid #020617;
+  box-shadow: 0 18px 40px -12px rgba(30, 58, 138, 0.65);
+}
+
+.comic-page-sheet.style-western_comic .comic-step-bar {
+  background: linear-gradient(90deg, #1e3a8a, #991b1b);
+  color: #ffffff;
+  border-bottom: 2px solid #facc15;
+}
+
+.comic-page-sheet.style-western_comic .comic-spread-panel {
+  border-color: #020617;
+}
+
+.comic-page-sheet.style-anime_manga {
+  background: #0f172a;
+  border: 4px solid #020617;
+}
+
+.comic-page-sheet.style-anime_manga .comic-step-bar {
+  background: #090d16;
+  color: #f8fafc;
+  border-bottom: 2px solid #e11d48;
+}
+
+.comic-page-sheet.style-anime_manga .comic-spread-panel {
+  border-color: #090d16;
+}
+
+.mode-tab-btn.is-active {
+  background-color: #e11d48;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+body.theme-cinema .mode-tab-btn.is-active {
+  background-color: #f59e0b;
+  color: #090d16;
+  border-color: #fbbf24;
 }
 
 .comic-spread-panel:hover {

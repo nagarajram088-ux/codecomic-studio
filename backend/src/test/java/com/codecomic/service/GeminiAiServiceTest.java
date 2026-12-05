@@ -66,5 +66,17 @@ class GeminiAiServiceTest {
         assertThat(service.isConfigured(null)).isFalse();
         assertThat(service.isConfigured("   ")).isFalse();
         assertThat(service.isConfigured("AIza-test-session-key")).isTrue();
+        assertThat(service.isConfigured(null, "gsk_free_key_test")).isTrue();
+    }
+
+    @Test
+    void enforcesHttpsAllowlistForCustomFreeLlmUrlsToPreventSsrf() {
+        assertThat(service.validateCustomLlmUrl("http://127.0.0.1:8080/v1/chat", "key")).isNull();
+        assertThat(service.validateCustomLlmUrl("http://169.254.169.254/latest/meta-data", "key")).isNull();
+        assertThat(service.validateCustomLlmUrl("https://evil.attacker.com/v1", "key")).isNull();
+        assertThat(service.validateCustomLlmUrl("https://api.groq.com/openai/v1/chat/completions", "gsk_test"))
+            .isNotNull();
+        assertThat(service.validateCustomLlmUrl("", "gsk_auto_detect_prefix"))
+            .isNotNull();
     }
 }

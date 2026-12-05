@@ -1,6 +1,9 @@
 const SESSION_KEY = 'codecomic_session_token';
 const PREFS_KEY = 'codecomic_preferences_v1';
 const GEMINI_KEY = 'codecomic_gemini_api_key';
+const CUSTOM_LLM_KEY = 'codecomic_custom_llm_key';
+const CUSTOM_LLM_URL = 'codecomic_custom_llm_url';
+const CUSTOM_LLM_MODEL = 'codecomic_custom_llm_model';
 
 function generateSecureToken() {
   if (crypto.randomUUID) {
@@ -46,6 +49,26 @@ export function setSessionGeminiKey(key) {
   } else {
     sessionStorage.removeItem(GEMINI_KEY);
   }
+}
+
+export function getSessionCustomLlm() {
+  return {
+    key: sessionStorage.getItem(CUSTOM_LLM_KEY) || '',
+    url: sessionStorage.getItem(CUSTOM_LLM_URL) || '',
+    model: sessionStorage.getItem(CUSTOM_LLM_MODEL) || ''
+  };
+}
+
+export function setSessionCustomLlm({ key, url, model } = {}) {
+  const k = (key || '').trim();
+  const u = (url || '').trim();
+  const m = (model || '').trim();
+  if (k) sessionStorage.setItem(CUSTOM_LLM_KEY, k);
+  else sessionStorage.removeItem(CUSTOM_LLM_KEY);
+  if (u) sessionStorage.setItem(CUSTOM_LLM_URL, u);
+  else sessionStorage.removeItem(CUSTOM_LLM_URL);
+  if (m) sessionStorage.setItem(CUSTOM_LLM_MODEL, m);
+  else sessionStorage.removeItem(CUSTOM_LLM_MODEL);
 }
 
 export const defaultPreferences = {
