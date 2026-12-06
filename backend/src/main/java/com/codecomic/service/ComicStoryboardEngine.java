@@ -471,14 +471,17 @@ public class ComicStoryboardEngine {
         );
         UniverseProfile p = profileForUniverse(universe);
         String styleHint = switch (visualStyleForUniverse(universe)) {
-            case "indian_graphic_novel" -> "Indian graphic novel comic artwork, painted sandstone & gold lighting, heroic anatomy";
-            case "western_comic" -> "Western superhero comic-book illustration, bold dynamic ink & halftone shadows";
-            default -> "Authentic Japanese anime manga illustration, crisp ink lineart & dramatic screentones";
+            case "indian_graphic_novel" -> "Cinematic photorealistic Indian epic graphic-novel illustration, warm golden-hour rim lighting, detailed metallic armor and rich textures, expressive heroic faces";
+            case "western_comic" -> "Cinematic semi-realistic superhero graphic-novel illustration, dramatic dynamic lighting, detailed costumes and bold comic framing";
+            default -> "High-detail cinematic Japanese anime key-frame illustration, crisp cel shading, expressive character faces and dramatic lighting";
         };
+        String actionBeat = narrator == null ? "" : trimHeadline(narrator.replace("`", ""));
         String prompt = styleHint + ", set in " + p.worldName() + ", " + p.artStylePrompt()
             + ", shot: " + shotType + ", character focus: " + charName
             + (secondaryCharacterName != null ? " with " + secondaryCharacterName : "")
-            + ", scene: " + sceneTitle + ". Preserve original costumes, hairstyles, weapons, and facial features. NO embedded speech text.";
+            + ", scene: " + sceneTitle
+            + (actionBeat.isBlank() ? "" : ", action: " + actionBeat)
+            + ". Preserve original costumes, hairstyles, weapons, and facial features. NO embedded speech text.";
         return new ComicPanelDto(
             num,
             shotType,

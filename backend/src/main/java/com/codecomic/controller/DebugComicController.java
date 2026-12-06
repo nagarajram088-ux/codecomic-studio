@@ -6,6 +6,7 @@ import com.codecomic.dto.ComicPanelDto;
 import com.codecomic.dto.DebugAnalysisResult;
 import com.codecomic.dto.HistoryItemDto;
 import com.codecomic.exception.GlobalExceptionHandler.ResourceNotFoundException;
+import com.codecomic.service.ComicImageGenerationService;
 import com.codecomic.service.ComicStoryboardEngine;
 import com.codecomic.service.ComicSvgArtRenderer;
 import com.codecomic.service.GeminiAiService;
@@ -121,7 +122,11 @@ public class DebugComicController {
         @RequestHeader(value = "X-Gemini-Api-Key", required = false) String requestApiKey,
         @RequestHeader(value = "X-Custom-Llm-Key", required = false) String customLlmKey,
         @RequestHeader(value = "X-Custom-Llm-Url", required = false) String customLlmUrl,
-        @RequestHeader(value = "X-Custom-Llm-Model", required = false) String customLlmModel
+        @RequestHeader(value = "X-Custom-Llm-Model", required = false) String customLlmModel,
+        @RequestHeader(value = "X-Cloudflare-Account-Id", required = false) String cfAccountId,
+        @RequestHeader(value = "X-Cloudflare-Api-Token", required = false) String cfApiToken,
+        @RequestHeader(value = "X-Hf-Api-Key", required = false) String hfApiKey,
+        @RequestHeader(value = "X-Pollinations-Api-Key", required = false) String pollinationsApiKey
     ) {
         long startNs = System.nanoTime();
         String spokenLang = request.normalizedSpokenLanguage();
@@ -173,7 +178,22 @@ public class DebugComicController {
                 conceptExplanation = blankFallback(ai.logicConceptExplanation(), conceptExplanation);
                 comicTitle = blankFallback(ai.comicTitle(), comicTitle);
                 panels = mergeAiPanels(panels, ai.panels(), effectiveFormat, genre, resolvedUniverse, base);
-                aiArtworkGenerated = ai.panels().stream().anyMatch(p -> p.customSvg() != null && !p.customSvg().isBlank());
+            }
+        }
+
+        String nvidiaKey = (customLlmKey != null && customLlmKey.trim().startsWith("nvapi-"))
+            ? customLlmKey.trim()
+            : "";
+        ComicImageGenerationService.ImageProviderCredentials imageCreds =
+            new ComicImageGenerationService.ImageProviderCredentials(
+                requestApiKey, cfAccountId, cfApiToken, hfApiKey, pollinationsApiKey, nvidiaKey
+            );
+        if (request.shouldGenerateAiArt() && geminiAiService.isAnyImageProviderConfigured(imageCreds)) {
+            panels = geminiAiService.generatePanelArtworkInParallel(panels, imageCreds);
+            aiArtworkGenerated = panels.stream()
+                .anyMatch(p -> p.aiImageDataUrl() != null && !p.aiImageDataUrl().isBlank());
+            if (aiArtworkGenerated) {
+                aiPowered = true;
             }
         }
 

@@ -38,7 +38,30 @@ class DebugComicControllerTest {
         mockMvc.perform(get("/api/health"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UP"))
-            .andExpect(jsonPath("$.javacAvailable").value(true));
+            .andExpect(jsonPath("$.javacAvailable").value(true))
+            .andExpect(jsonPath("$.imageAiConfigured").value(false));
+    }
+
+    @Test
+    void healthRecognizesFreeImageHeadersAndAnalyzeGracefullyFallsBackWithoutKeys() throws Exception {
+        mockMvc.perform(get("/api/health")
+                .header("X-Hf-Api-Key", "hf_header_test"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.imageAiConfigured").value(true));
+
+        mockMvc.perform(post("/api/v1/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "code": "int a = 5 / 0;",
+                      "codeLanguage": "java",
+                      "generateAiArt": true
+                    }
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.aiArtworkGenerated").value(false))
+            .andExpect(jsonPath("$.panels.length()").value(7))
+            .andExpect(jsonPath("$.panels[0].svgArtwork").isNotEmpty());
     }
 
     @Test

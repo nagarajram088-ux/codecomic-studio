@@ -23,3 +23,6 @@ CONSTRAINTS.md
 SPEC.md
 tasks/
 docs/
+
+# Distribution archives
+*.zip

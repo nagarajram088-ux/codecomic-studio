@@ -1,4 +1,4 @@
-import { getOrCreateSessionToken, getSessionCustomLlm, getSessionGeminiKey } from './state.js';
+import { getOrCreateSessionToken, getSessionCustomLlm, getSessionGeminiKey, getSessionImageKeys } from './state.js';
 
 const API_BASE = window.CODECOMIC_API_BASE || '';
 
@@ -8,20 +8,27 @@ function buildHeaders(path, extra = {}) {
     'X-Session-Token': getOrCreateSessionToken(),
     ...extra
   };
-  if (path.startsWith('/api/v1/analyze')) {
+  if (path.startsWith('/api/v1/analyze') || path.startsWith('/api/health')) {
     const geminiKey = getSessionGeminiKey();
     if (geminiKey) {
       headers['X-Gemini-Api-Key'] = geminiKey;
     }
+    const imgKeys = getSessionImageKeys();
+    if (imgKeys.cfAccountId) headers['X-Cloudflare-Account-Id'] = imgKeys.cfAccountId;
+    if (imgKeys.cfToken) headers['X-Cloudflare-Api-Token'] = imgKeys.cfToken;
+    if (imgKeys.hfToken) headers['X-Hf-Api-Key'] = imgKeys.hfToken;
+    if (imgKeys.pollinationsKey) headers['X-Pollinations-Api-Key'] = imgKeys.pollinationsKey;
     const customLlm = getSessionCustomLlm();
     if (customLlm.key) {
       headers['X-Custom-Llm-Key'] = customLlm.key;
     }
-    if (customLlm.url) {
-      headers['X-Custom-Llm-Url'] = customLlm.url;
-    }
-    if (customLlm.model) {
-      headers['X-Custom-Llm-Model'] = customLlm.model;
+    if (path.startsWith('/api/v1/analyze')) {
+      if (customLlm.url) {
+        headers['X-Custom-Llm-Url'] = customLlm.url;
+      }
+      if (customLlm.model) {
+        headers['X-Custom-Llm-Model'] = customLlm.model;
+      }
     }
   }
   return headers;

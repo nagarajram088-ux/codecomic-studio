@@ -4,6 +4,10 @@ const GEMINI_KEY = 'codecomic_gemini_api_key';
 const CUSTOM_LLM_KEY = 'codecomic_custom_llm_key';
 const CUSTOM_LLM_URL = 'codecomic_custom_llm_url';
 const CUSTOM_LLM_MODEL = 'codecomic_custom_llm_model';
+const CF_ACCOUNT_ID = 'codecomic_cf_account_id';
+const CF_API_TOKEN = 'codecomic_cf_api_token';
+const HF_TOKEN = 'codecomic_hf_token';
+const POLLINATIONS_KEY = 'codecomic_pollinations_key';
 
 function generateSecureToken() {
   if (crypto.randomUUID) {
@@ -69,6 +73,42 @@ export function setSessionCustomLlm({ key, url, model } = {}) {
   else sessionStorage.removeItem(CUSTOM_LLM_URL);
   if (m) sessionStorage.setItem(CUSTOM_LLM_MODEL, m);
   else sessionStorage.removeItem(CUSTOM_LLM_MODEL);
+}
+
+export function getSessionImageKeys() {
+  return {
+    cfAccountId: sessionStorage.getItem(CF_ACCOUNT_ID) || '',
+    cfToken: sessionStorage.getItem(CF_API_TOKEN) || '',
+    hfToken: sessionStorage.getItem(HF_TOKEN) || '',
+    pollinationsKey: sessionStorage.getItem(POLLINATIONS_KEY) || ''
+  };
+}
+
+export function setSessionImageKeys({ cfAccountId, cfToken, hfToken, pollinationsKey } = {}) {
+  const acc = (cfAccountId || '').trim();
+  const tok = (cfToken || '').trim();
+  const hf = (hfToken || '').trim();
+  const pol = (pollinationsKey || '').trim();
+  if (acc) sessionStorage.setItem(CF_ACCOUNT_ID, acc);
+  else sessionStorage.removeItem(CF_ACCOUNT_ID);
+  if (tok) sessionStorage.setItem(CF_API_TOKEN, tok);
+  else sessionStorage.removeItem(CF_API_TOKEN);
+  if (hf) sessionStorage.setItem(HF_TOKEN, hf);
+  else sessionStorage.removeItem(HF_TOKEN);
+  if (pol) sessionStorage.setItem(POLLINATIONS_KEY, pol);
+  else sessionStorage.removeItem(POLLINATIONS_KEY);
+}
+
+export function hasAnySessionImageKey() {
+  const imgs = getSessionImageKeys();
+  const custom = getSessionCustomLlm();
+  return Boolean(
+    getSessionGeminiKey()
+    || (imgs.cfAccountId && imgs.cfToken)
+    || imgs.hfToken
+    || imgs.pollinationsKey
+    || (custom.key && custom.key.startsWith('nvapi-'))
+  );
 }
 
 export const defaultPreferences = {

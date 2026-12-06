@@ -106,6 +106,7 @@ public class GeminiAiService {
     private final String defaultCustomLlmUrl;
     private final String defaultCustomLlmModel;
     private final ObjectMapper objectMapper;
+    private final ComicImageGenerationService imageGenerationService;
     private final HttpClient customLlmHttpClient;
     private final Map<String, Instant> textModelCooldownUntil = new ConcurrentHashMap<>();
     private final Map<String, Client> clientCache = new ConcurrentHashMap<>();
@@ -116,18 +117,22 @@ public class GeminiAiService {
         String imageModel,
         ObjectMapper objectMapper
     ) {
-        this(serverApiKey, textModel, imageModel, "", "", "", objectMapper);
+        this(
+            serverApiKey, textModel, imageModel, "", "", "", objectMapper,
+            new ComicImageGenerationService(serverApiKey, imageModel, objectMapper)
+        );
     }
 
     @Autowired
     public GeminiAiService(
         @Value("${app.gemini.api-key:}") String serverApiKey,
         @Value("${app.gemini.text-model:gemini-3.6-flash}") String textModel,
-        @Value("${app.gemini.image-model:free-svg-engine}") String imageModel,
+        @Value("${app.gemini.image-model:gemini-3.1-flash-lite-image}") String imageModel,
         @Value("${app.custom-llm.key:}") String defaultCustomLlmKey,
         @Value("${app.custom-llm.url:}") String defaultCustomLlmUrl,
         @Value("${app.custom-llm.model:}") String defaultCustomLlmModel,
-        ObjectMapper objectMapper
+        ObjectMapper objectMapper,
+        ComicImageGenerationService imageGenerationService
     ) {
         this.serverApiKey = trimSafe(serverApiKey);
         this.textModel = trimSafe(textModel);
@@ -135,6 +140,9 @@ public class GeminiAiService {
         this.defaultCustomLlmUrl = trimSafe(defaultCustomLlmUrl);
         this.defaultCustomLlmModel = trimSafe(defaultCustomLlmModel);
         this.objectMapper = objectMapper;
+        this.imageGenerationService = imageGenerationService != null
+            ? imageGenerationService
+            : new ComicImageGenerationService(serverApiKey, imageModel, objectMapper);
         this.customLlmHttpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(6))
             .followRedirects(HttpClient.Redirect.NEVER)
@@ -259,11 +267,25 @@ public class GeminiAiService {
     }
 
     /**
-     * Kept for controller/contract compatibility; enforces zero paid/billing APIs forever
-     * by relying 100% on free local pure-Java multi-character animated SVG panels.
+     * Generates cinematic raster comic character artwork in parallel using configured
+     * image providers (Gemini Image, Cloudflare Workers AI FLUX, Hugging Face FLUX, Pollinations FLUX),
+     * preserving existing local SVG panels as automatic fallback.
      */
     public List<ComicPanelDto> generatePanelArtworkInParallel(List<ComicPanelDto> panels, String requestApiKey) {
-        return panels;
+        ComicImageGenerationService.ImageProviderCredentials creds =
+            new ComicImageGenerationService.ImageProviderCredentials(trimSafe(requestApiKey), "", "", "", "");
+        return generatePanelArtworkInParallel(panels, creds);
+    }
+
+    public List<ComicPanelDto> generatePanelArtworkInParallel(
+        List<ComicPanelDto> panels,
+        ComicImageGenerationService.ImageProviderCredentials credentials
+    ) {
+        return imageGenerationService.generatePanelsArtwork(panels, credentials);
+    }
+
+    public boolean isAnyImageProviderConfigured(ComicImageGenerationService.ImageProviderCredentials credentials) {
+        return imageGenerationService.isAnyProviderConfigured(credentials);
     }
 
     /**

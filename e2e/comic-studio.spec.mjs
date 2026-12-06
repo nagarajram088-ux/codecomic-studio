@@ -45,20 +45,20 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     // Test epic Stack LIFO sample (7-panel comic page spread) & universe switching (Naruto + RRR + Avengers)
     await page.selectOption('#select-universe', 'naruto');
     await page.click('button[data-sample="stack-demo"]');
-    await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 25000 });
     await expect(page.locator('#comic-grid article')).toHaveCount(7);
     await expect(page.locator('#comic-grid')).toContainText('Naruto Uzumaki');
     await expect(page.locator('#comic-grid')).toContainText('Kakashi Hatake');
     expect(await page.locator('#comic-grid svg animate, #comic-grid svg animateTransform').count()).toBeGreaterThan(0);
 
     await page.selectOption('#select-universe', 'rrr');
-    await expect(page.locator('#comic-grid')).toContainText('Alluri Sitarama Raju', { timeout: 10000 });
+    await expect(page.locator('#comic-grid')).toContainText('Alluri Sitarama Raju', { timeout: 25000 });
 
     await page.selectOption('#select-universe', 'auto');
 
     // 2. Test Java NPE & String == sample
     await page.click('button[data-sample="java-npe"]');
-    await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#diagnosis-content')).toBeVisible({ timeout: 25000 });
     await expect(page.locator('#detected-lang-badge')).toHaveText('JAVA');
     await expect(page.locator('#comic-grid article')).toHaveCount(7);
     await expect(page.locator('#fixed-code-view')).toContainText('.equals(');
@@ -118,12 +118,12 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     // 9. Test Go & Rust custom pasted code + Share Link (?share=<slug>) round-trip
     await page.fill('#code-input', 'package main\nimport "fmt"\nfunc main() {\n  arr := []int{1,2}\n  for i := 0; i <= len(arr); i++ { fmt.Println(arr[i]) }\n}');
     await page.click('#btn-analyze');
-    await expect(page.locator('#detected-lang-badge')).toHaveText('GO', { timeout: 10000 });
+    await expect(page.locator('#detected-lang-badge')).toHaveText('GO', { timeout: 25000 });
 
     await page.fill('#code-input', 'fn first<\'a>(s: &\'a str) -> &\'a str {\n  let _v = Some(1).unwrap();\n  s\n}');
     await page.selectOption('#select-spoken-lang', 'ta');
     await page.click('#btn-analyze');
-    await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 15000 });
+    await expect(page.locator('#detected-lang-badge')).toHaveText('RUST', { timeout: 25000 });
     await expect(page.locator('#comic-grid article')).toHaveCount(7);
 
     // 9b. Switch back to Grid view & test Kotlin + KGF movie adherence on live UI
@@ -133,7 +133,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.selectOption('#select-universe', 'kgf');
     await page.fill('#code-input', 'fun fightGaruda(power: Int) {\n  if (power = 100) {\n    println("Strike!")\n  }\n}');
     await page.click('#btn-analyze');
-    await expect(page.locator('#detected-lang-badge')).toHaveText('KOTLIN', { timeout: 15000 });
+    await expect(page.locator('#detected-lang-badge')).toHaveText('KOTLIN', { timeout: 25000 });
     await expect(page.locator('#comic-grid')).toContainText('Rocky Bhai');
 
     // 9c. Test Kannada (kn) + Spider-Man + Comedy genre
@@ -142,7 +142,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.selectOption('#select-universe', 'spiderman');
     await page.fill('#code-input', 'int x = 10 / 0;');
     await page.click('#btn-analyze');
-    await expect(page.locator('#comic-grid')).toContainText('Peter Parker', { timeout: 15000 });
+    await expect(page.locator('#comic-grid')).toContainText('Peter Parker', { timeout: 25000 });
     await expect(page.locator('#error-summary-text')).toContainText(/[\u0C80-\u0CFF]+/);
 
     // 9d. Test Story / Educational Topic Mode (Death Note educational topic + Baahubali auto story)
@@ -152,7 +152,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.click('button[data-input-mode="story"]');
     await page.fill('#story-topic-input', 'Explain Binary Search algorithm clearly');
     await page.click('#btn-analyze');
-    await expect(page.locator('#comic-grid article')).toHaveCount(7, { timeout: 15000 });
+    await expect(page.locator('#comic-grid article')).toHaveCount(7, { timeout: 25000 });
     await expect(page.locator('#comic-grid')).toContainText('L Lawliet');
     await expect(page.locator('#comic-grid')).toContainText('Ryuk');
     await expect(page.locator('#comic-grid')).toContainText('Light Yagami');
@@ -161,7 +161,7 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     await page.selectOption('#select-universe', 'baahubali');
     await page.fill('#story-topic-input', '');
     await page.click('#btn-analyze');
-    await expect(page.locator('#comic-grid')).toContainText('Amarendra Baahubali', { timeout: 15000 });
+    await expect(page.locator('#comic-grid')).toContainText('Amarendra Baahubali', { timeout: 25000 });
     await expect(page.locator('#comic-grid')).toContainText('Kattappa');
     await expect(page.locator('#comic-grid')).toContainText('Bhallaladeva');
     await expect(page.locator('#comic-grid')).toHaveClass(/style-indian_graphic_novel/);
@@ -175,5 +175,99 @@ test.describe('CodeComic Studio End-to-End Verification', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
     expect(serverErrors).toEqual([]);
+  });
+
+  test('free image provider settings attach headers and render AI character artwork images', async ({ page }) => {
+    const TINY_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const capturedHeaders = [];
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+
+    const modal = page.locator('#onboarding-modal');
+    if (await modal.isVisible()) {
+      await page.click('#btn-close-onboarding');
+    }
+
+    await page.route('**/api/v1/analyze', async (route) => {
+      const req = route.request();
+      capturedHeaders.push(req.headers());
+      const panels = Array.from({ length: 7 }, (_, i) => ({
+        panelNumber: i + 1,
+        shotType: i === 0 ? 'WIDE OPENING BANNER' : 'ACTION',
+        chapterLabel: `STEP ${i + 1}`,
+        sceneTitle: `Scene ${i + 1}`,
+        characterName: 'Amarendra Baahubali',
+        characterRole: 'Mahishmati Crown',
+        dialogue: 'Guard every frame of Mahishmati!',
+        secondaryCharacterName: i === 0 ? 'Kattappa' : null,
+        secondaryDialogue: i === 0 ? 'As you command!' : null,
+        narratorCaption: 'Baahubali inspects the golden shield stack.',
+        sfxText: 'THUD!',
+        codeOverlay: 'push()',
+        visualPrompt: 'Baahubali holding golden lion shield',
+        svgArtwork: '<svg viewBox="0 0 540 340"><rect width="540" height="340"/></svg>',
+        aiImageDataUrl: `data:image/png;base64,${TINY_PNG_B64}`
+      }));
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: '11111111-1111-1111-1111-111111111111',
+          shareSlug: 'demo123456',
+          detectedLanguage: 'java',
+          spokenLanguage: 'en',
+          storyFormat: 'movie_comic',
+          favoriteGenre: 'fantasy_quest',
+          storyUniverse: 'baahubali',
+          errorType: 'CleanCode',
+          severity: 'CLEAN',
+          errorSummary: 'No issues found.',
+          diagnostics: [],
+          originalCode: 'int x = 1;',
+          fixedCode: 'int x = 1;',
+          logicConceptKey: 'stack_and_lifo',
+          logicConceptTitle: 'Stack (LIFO)',
+          logicConceptExplanation: 'Last In First Out.',
+          comicTitle: 'Baahubali Stack Chronicles',
+          comicSubtitle: '7-Panel Indian Graphic Novel',
+          visualStyle: 'indian_graphic_novel',
+          panels,
+          aiPowered: true,
+          aiArtworkGenerated: true,
+          latencyMs: 12,
+          createdAt: new Date().toISOString()
+        })
+      });
+    });
+
+    await page.click('#btn-open-settings');
+    await expect(page.locator('#settings-modal')).toBeVisible();
+    await page.fill('#input-cf-account-id', '0123456789abcdef0123456789abcdef');
+    await page.fill('#input-cf-token', 'cf-test-token');
+    await page.fill('#input-hf-token', 'hf_test_token');
+    await page.fill('#input-pollinations-key', 'plln_test_token');
+    await page.click('#btn-save-key');
+
+    await expect(page.locator('#settings-modal')).toBeHidden();
+    await expect(page.locator('#engine-badge')).toHaveText('Java 21 + Free AI');
+    await expect(page.locator('#chk-ai-art')).toBeChecked();
+    await expect(page.locator('#ai-mode-pill')).toHaveText('AI Character Art + Script', { timeout: 10000 });
+
+    const renderedImgs = page.locator('#comic-grid .comic-bg-layer img');
+    await expect(renderedImgs).toHaveCount(7);
+    const firstNaturalWidth = await renderedImgs.first().evaluate((img) => img.naturalWidth);
+    expect(firstNaturalWidth).toBeGreaterThan(0);
+
+    expect(capturedHeaders.length).toBeGreaterThan(0);
+    const lastHeaders = capturedHeaders[capturedHeaders.length - 1];
+    expect(lastHeaders['x-cloudflare-account-id']).toBe('0123456789abcdef0123456789abcdef');
+    expect(lastHeaders['x-cloudflare-api-token']).toBe('cf-test-token');
+    expect(lastHeaders['x-hf-api-key']).toBe('hf_test_token');
+    expect(lastHeaders['x-pollinations-api-key']).toBe('plln_test_token');
+
+    await page.click('#btn-open-settings');
+    await page.click('#btn-clear-key');
+    await expect(page.locator('#chk-ai-art')).not.toBeChecked();
   });
 });

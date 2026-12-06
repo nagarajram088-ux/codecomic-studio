@@ -18,10 +18,13 @@ import {
   defaultPreferences,
   getSessionCustomLlm,
   getSessionGeminiKey,
+  getSessionImageKeys,
+  hasAnySessionImageKey,
   loadLocalPreferences,
   saveLocalPreferences,
   setSessionCustomLlm,
-  setSessionGeminiKey
+  setSessionGeminiKey,
+  setSessionImageKeys
 } from './state.js';
 
 const SPOKEN_TO_BCP47 = {
@@ -45,7 +48,8 @@ const appState = {
   autoplayTimer: null,
   isBusy: false,
   abortController: null,
-  requestSeq: 0
+  requestSeq: 0,
+  serverImageAiConfigured: false
 };
 
 const el = {
@@ -127,6 +131,10 @@ const el = {
   btnOpenSettings: document.getElementById('btn-open-settings'),
   btnCloseSettings: document.getElementById('btn-close-settings'),
   inputGeminiKey: document.getElementById('input-gemini-key'),
+  inputCfAccountId: document.getElementById('input-cf-account-id'),
+  inputCfToken: document.getElementById('input-cf-token'),
+  inputHfToken: document.getElementById('input-hf-token'),
+  inputPollinationsKey: document.getElementById('input-pollinations-key'),
   inputCustomLlmKey: document.getElementById('input-custom-llm-key'),
   inputCustomLlmUrl: document.getElementById('input-custom-llm-url'),
   inputCustomLlmModel: document.getElementById('input-custom-llm-model'),
@@ -266,9 +274,15 @@ function renderAnalysisResult(result) {
   el.conceptSummaryBanner.textContent = `${result.detectedLanguage.toUpperCase()} • ${result.errorType} → ${result.logicConceptTitle}`;
 
   el.conceptLessonCard.classList.remove('hidden');
-  el.aiModePill.textContent = result.aiPowered
-    ? 'Free AI + Java SVG'
-    : 'Free Java SVG Engine';
+  if (result.aiArtworkGenerated && result.aiPowered) {
+    el.aiModePill.textContent = 'AI Character Art + Script';
+  } else if (result.aiArtworkGenerated) {
+    el.aiModePill.textContent = 'AI Character Art';
+  } else if (result.aiPowered) {
+    el.aiModePill.textContent = 'Free AI Script + Java SVG';
+  } else {
+    el.aiModePill.textContent = 'Free Java SVG Engine';
+  }
   el.conceptTitle.textContent = result.logicConceptTitle;
   el.conceptExplanation.textContent = result.logicConceptExplanation;
 
@@ -347,6 +361,9 @@ async function runAnalyze() {
     }, controller.signal);
     if (seq !== appState.requestSeq) return;
     renderAnalysisResult(result);
+    if (el.chkAiArt.checked && !result.aiArtworkGenerated && !appState.serverImageAiConfigured && !hasAnySessionImageKey()) {
+      showToast('No image API key set — click Gemini AI to add a free Cloudflare, Hugging Face, Pollinations, or Gemini key.');
+    }
     refreshHistoryCount();
   } catch (err) {
     if (err.name === 'AbortError' || seq !== appState.requestSeq) {
@@ -716,6 +733,11 @@ function wireEvents() {
   // Free AI Settings Modal (Zero Billing Forever)
   el.btnOpenSettings.addEventListener('click', () => {
     el.inputGeminiKey.value = getSessionGeminiKey();
+    const imgKeys = getSessionImageKeys();
+    if (el.inputCfAccountId) el.inputCfAccountId.value = imgKeys.cfAccountId;
+    if (el.inputCfToken) el.inputCfToken.value = imgKeys.cfToken;
+    if (el.inputHfToken) el.inputHfToken.value = imgKeys.hfToken;
+    if (el.inputPollinationsKey) el.inputPollinationsKey.value = imgKeys.pollinationsKey;
     const custom = getSessionCustomLlm();
     if (el.inputCustomLlmKey) el.inputCustomLlmKey.value = custom.key;
     if (el.inputCustomLlmUrl) el.inputCustomLlmUrl.value = custom.url;
@@ -726,27 +748,38 @@ function wireEvents() {
   el.settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     setSessionGeminiKey(el.inputGeminiKey.value);
+    setSessionImageKeys({
+      cfAccountId: el.inputCfAccountId ? el.inputCfAccountId.value : '',
+      cfToken: el.inputCfToken ? el.inputCfToken.value : '',
+      hfToken: el.inputHfToken ? el.inputHfToken.value : '',
+      pollinationsKey: el.inputPollinationsKey ? el.inputPollinationsKey.value : ''
+    });
     setSessionCustomLlm({
       key: el.inputCustomLlmKey ? el.inputCustomLlmKey.value : '',
       url: el.inputCustomLlmUrl ? el.inputCustomLlmUrl.value : '',
       model: el.inputCustomLlmModel ? el.inputCustomLlmModel.value : ''
     });
     const custom = getSessionCustomLlm();
-    const hasKey = Boolean(getSessionGeminiKey() || custom.key);
+    const hasKey = Boolean(getSessionGeminiKey() || custom.key || hasAnySessionImageKey());
     el.chkAiArt.checked = hasKey;
     el.engineBadge.textContent = hasKey ? 'Java 21 + Free AI' : 'Java 21 Free Engine';
     closeModal(el.settingsModal);
-    showToast(hasKey ? 'Free AI key saved — regenerating comic!' : 'Free AI keys cleared.');
+    showToast(hasKey ? 'Free AI keys saved — regenerating comic!' : 'Free AI keys cleared.');
     if (hasKey && (appState.inputMode === 'story' || el.codeInput.value.trim())) {
       runAnalyze();
     }
   });
   el.btnClearKey.addEventListener('click', () => {
     el.inputGeminiKey.value = '';
+    if (el.inputCfAccountId) el.inputCfAccountId.value = '';
+    if (el.inputCfToken) el.inputCfToken.value = '';
+    if (el.inputHfToken) el.inputHfToken.value = '';
+    if (el.inputPollinationsKey) el.inputPollinationsKey.value = '';
     if (el.inputCustomLlmKey) el.inputCustomLlmKey.value = '';
     if (el.inputCustomLlmUrl) el.inputCustomLlmUrl.value = '';
     if (el.inputCustomLlmModel) el.inputCustomLlmModel.value = '';
     setSessionGeminiKey('');
+    setSessionImageKeys({});
     setSessionCustomLlm({});
     el.chkAiArt.checked = false;
     el.engineBadge.textContent = 'Java 21 Free Engine';
@@ -799,13 +832,14 @@ async function init() {
 
   try {
     const health = await fetchHealth();
+    appState.serverImageAiConfigured = Boolean(health.imageAiConfigured);
     const custom = getSessionCustomLlm();
-    const hasAi = Boolean(health.geminiConfigured || getSessionGeminiKey() || custom.key);
+    const hasAi = Boolean(health.geminiConfigured || health.imageAiConfigured || getSessionGeminiKey() || custom.key || hasAnySessionImageKey());
     el.engineBadge.textContent = hasAi ? 'Java 21 + Free AI' : 'Java 21 Free Engine';
     el.chkAiArt.checked = hasAi;
   } catch {
     const custom = getSessionCustomLlm();
-    const hasSession = Boolean(getSessionGeminiKey() || custom.key);
+    const hasSession = Boolean(getSessionGeminiKey() || custom.key || hasAnySessionImageKey());
     el.engineBadge.textContent = hasSession ? 'Java 21 + Free AI' : 'Java 21 Free Engine';
     el.chkAiArt.checked = hasSession;
   }

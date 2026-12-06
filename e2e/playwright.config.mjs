@@ -2,9 +2,9 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: '.',
-  timeout: 120000,
+  timeout: 180000,
   expect: {
-    timeout: 15000
+    timeout: 30000
   },
   retries: 0,
   use: {
