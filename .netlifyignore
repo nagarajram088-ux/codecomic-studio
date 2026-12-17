@@ -1,0 +1,13 @@
+# Only frontend/, netlify/, and netlify.toml are needed for Netlify build & functions
+.env
+.env.*
+!.env.example
+.git/
+.netlify/
+backend/
+e2e/
+tasks/
+docs/
+*.zip
+node_modules/
+**/target/
