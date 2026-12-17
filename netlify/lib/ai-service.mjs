@@ -362,10 +362,11 @@ function candidateTextModels() {
     const configured = getEnv("GEMINI_TEXT_MODEL");
     const set = new Set();
     if (configured) set.add(configured);
-    set.add("gemini-3.6-flash");
+    // Prioritize low-latency Flash-Lite models so Netlify serverless responds cleanly in ~1.5-3.5s
     set.add("gemini-3.1-flash-lite");
     set.add("gemini-3.5-flash-lite");
     set.add("gemini-2.5-flash");
+    set.add("gemini-3.6-flash");
     return [...set];
 }
 
@@ -410,14 +411,22 @@ async function enhanceWithGeminiRest(apiKey, code, baseAnalysis, spokenLanguage,
         code, baseAnalysis, spokenLanguage, favoriteGenre, universeProfile, includeCustomSvgArt
     );
 
-    const deadlineMs = Date.now() + 6200;
+    const deadlineMs = Date.now() + 11_000;
     for (const modelCandidate of candidateTextModels()) {
         if (Date.now() >= deadlineMs) break;
         if (isCoolingDown(textModelCooldownUntil, modelCandidate)) continue;
 
         try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelCandidate)}:generateContent`;
-            const remainingMs = Math.max(1800, deadlineMs - Date.now());
+            const remainingMs = Math.max(2500, deadlineMs - Date.now());
+            const generationConfig = {
+                responseMimeType: "application/json",
+                responseJsonSchema: schema,
+                maxOutputTokens: includeCustomSvgArt ? 8192 : 3400,
+            };
+            if (modelCandidate.includes("gemini-3.") || modelCandidate.includes("gemini-4")) {
+                generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
+            }
             const resp = await fetch(url, {
                 method: "POST",
                 headers: {
@@ -427,14 +436,10 @@ async function enhanceWithGeminiRest(apiKey, code, baseAnalysis, spokenLanguage,
                 body: JSON.stringify({
                     systemInstruction: { parts: [{ text: sysPrompt }] },
                     contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseJsonSchema: schema,
-                        maxOutputTokens: includeCustomSvgArt ? 8192 : 3400,
-                    },
+                    generationConfig,
                 }),
                 redirect: "manual",
-                signal: AbortSignal.timeout(Math.min(5500, remainingMs)),
+                signal: AbortSignal.timeout(Math.min(7500, remainingMs)),
             });
 
             if (!resp.ok) {
@@ -655,7 +660,13 @@ async function tryGeminiImageModels(apiKey, prompt, aspectRatio, reference, time
 
             if (!resp.ok) {
                 const bodyLower = (await resp.text().catch(() => "")).toLowerCase();
-                if (bodyLower.includes("freetier") || bodyLower.includes("limit: 0") || resp.status === 401 || resp.status === 403) {
+                if (
+                    bodyLower.includes("freetier") ||
+                    bodyLower.includes("limit: 0") ||
+                    bodyLower.includes("exceeded your current quota") ||
+                    resp.status === 401 ||
+                    resp.status === 403
+                ) {
                     putCooldown(imageModelCooldownUntil, scopeKey);
                     return null;
                 }
