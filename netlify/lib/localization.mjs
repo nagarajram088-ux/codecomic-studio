@@ -1,0 +1,310 @@
+const UI_STRINGS = {
+  en: {
+    setup_role: 'Code Architect',
+    villain_role: 'Bug Anomaly',
+    mentor_role: 'Logic Sensei',
+    hero_role: 'Clean Build',
+    clean_summary: "All syntax and static safety checks passed! Here is how your code's logic flows.",
+    error_prefix: (type, line, exp) => `Detected ${type} at line ${line}: ${exp}`,
+    narrator_setup: (lang, sym) => `Inside the runtime world of ${lang}, data enters the arena through ${sym}.`,
+    narrator_climax: (type, line) => `Suddenly, ${type} strikes on line ${line}! Execution freezes unless the invariant is restored.`,
+    narrator_concept: (title, exp) => `Core Concept — ${title}: ${exp}`,
+    narrator_victory: 'With the guard applied, the logic flows cleanly from start to finish!',
+    scene_1: 'Opening Act: The Battlefield Strategy',
+    scene_2_clean: '2. Execution Flow In Motion',
+    scene_2_bug: (type) => `2. ${type} Strikes the Arena!`,
+    scene_3: (title) => `3. Deep Inspect: ${title}`,
+    scene_4: '4. Danger Trap vs. Clean Guard',
+    scene_5: '5. Edge Cases & Recovery',
+    scene_6: 'Finale: Wisdom of Code'
+  },
+  kn: {
+    setup_role: 'ಕೋಡ್ ಶಿಲ್ಪಿ',
+    villain_role: 'ಬಗ್ ದೋಷ',
+    mentor_role: 'ತರ್ಕ ಗುರು',
+    hero_role: 'ಶುದ್ಧ ಕೋಡ್',
+    clean_summary: 'ಎಲ್ಲಾ ಸಿಂಟ್ಯಾಕ್ಸ್ ಮತ್ತು ಸುರಕ್ಷತಾ ಪರೀಕ್ಷೆಗಳು ಯಶಸ್ವಿಯಾಗಿವೆ! ನಿಮ್ಮ ಕೋಡ್ ತರ್ಕದ ಕಥೆಯನ್ನು ನೋಡೋಣ.',
+    error_prefix: (type, line, exp) => `ಸಾಲು ${line} ರಲ್ಲಿ ${type} ಕಂಡುಬಂದಿದೆ: ${exp}`,
+    narrator_setup: (lang, sym) => `${lang} ಡಿಜಿಟಲ್ ಜಗತ್ತಿನಲ್ಲಿ ${sym} ಮೂಲಕ ಡೇಟಾ ಪಯಣ ಆರಂಭವಾಗುತ್ತದೆ.`,
+    narrator_climax: (type, line) => `ಹಠಾತ್ತನೆ ಸಾಲು ${line} ರಲ್ಲಿ ${type} ದಾಳಿ ಮಾಡುತ್ತದೆ! ಸರಿಪಡಿಸದಿದ್ದರೆ ಪ್ರೋಗ್ರಾಂ ನಿಲ್ಲುತ್ತದೆ.`,
+    narrator_concept: (title, exp) => `ಮುಖ್ಯ ತತ್ವ — ${title}: ${exp}`,
+    narrator_victory: 'ಸರಿಯಾದ ತಿದ್ದುಪಡಿಯ ನಂತರ ಕೋಡ್ ಯಾವುದೇ ದೋಷವಿಲ್ಲದೆ ವೇಗವಾಗಿ ಓಡುತ್ತದೆ!',
+    scene_1: '1. ಕಾರ್ಯಾಚರಣೆಯ ಆರಂಭ',
+    scene_2_clean: '2. ಕಾರ್ಯನಿರ್ವಹಣೆ ಯಶಸ್ವಿ',
+    scene_2_bug: (type) => `2. ${type} ದಾಳಿ!`,
+    scene_3: (title) => `3. ತರ್ಕ ವಿಶ್ಲೇಷಣೆ: ${title}`,
+    scene_4: '4. ಅಪಾಯ vs ರಕ್ಷಣೆ',
+    scene_5: '5. ತಿದ್ದುಪಡಿ ಮತ್ತು ಜಯ',
+    scene_6: 'ಅಂತಿಮ ಸಂದೇಶ'
+  },
+  hi: {
+    setup_role: 'कोड आर्किटेक्ट',
+    villain_role: 'बग विलेन',
+    mentor_role: 'लॉजिक गुरु',
+    hero_role: 'क्लीन बिल्ड',
+    clean_summary: 'सभी सिंटैक्स और सेफ्टी जांच पास हो गईं! आइए आपके कोड का लॉजिक समझें।',
+    error_prefix: (type, line, exp) => `लाइन ${line} पर ${type} मिला: ${exp}`,
+    narrator_setup: (lang, sym) => `${lang} की डिजिटल दुनिया में, ${sym} के ज़रिए कोड का मिशन शुरू होता है।`,
+    narrator_climax: (type, line) => `अचानक लाइन ${line} पर ${type} हमला करता है! बिना सही लॉजिक के सिस्टम रुक जाएगा।`,
+    narrator_concept: (title, exp) => `मुख्य कॉन्सेप्ट — ${title}: ${exp}`,
+    narrator_victory: 'सही सुधार के बाद, कोड बिना किसी एरर के तेज़ी से चलता है!',
+    scene_1: '1. मिशन की शुरुआत',
+    scene_2_clean: '2. स्ट्रेस टेस्ट सफल',
+    scene_2_bug: (type) => `2. ${type} का हमला!`,
+    scene_3: (title) => `3. लॉजिक: ${title}`,
+    scene_4: '4. ख़तरा बनाम सुरक्षा',
+    scene_5: '5. सुधार और बचाव',
+    scene_6: 'अंतिम शिक्षा और जीत'
+  },
+  ja: {
+    setup_role: 'コード設計者',
+    villain_role: 'バグの脅威',
+    mentor_role: 'ロジック師匠',
+    hero_role: '完全ビルド',
+    clean_summary: '構文と安全性チェックはすべてクリア！コードのロジックを物語で解説します。',
+    error_prefix: (type, line, exp) => `${line}行目で ${type} を検出: ${exp}`,
+    narrator_setup: (lang, sym) => `${lang}の電脳世界で、${sym} が物語の幕を開ける。`,
+    narrator_climax: (type, line) => `突如、${line}行目に ${type} が出現！このままでは実行が崩壊する！`,
+    narrator_concept: (title, exp) => `核心コンセプト — ${title}: ${exp}`,
+    narrator_victory: '修正コードが決まり、ロジックは見事に勝利を収めた！',
+    scene_1: '1. ミッション開始',
+    scene_2_clean: '2. ストレステスト突破',
+    scene_2_bug: (type) => `2. ${type} 襲来！`,
+    scene_3: (title) => `3. ロジック: ${title}`,
+    scene_4: '4. 限界突破 vs 防御',
+    scene_5: '5. 回避と修正',
+    scene_6: '終幕・ロジックの奥義'
+  },
+  ta: {
+    setup_role: 'குறியீட்டு சிற்பி',
+    villain_role: 'பிழை வில்லன்',
+    mentor_role: 'தர்க்க குரு',
+    hero_role: 'தூய வெளியீடு',
+    clean_summary: 'எல்லா இலக்கண மற்றும் பாதுகாப்பு சோதனைகளும் வெற்றி! இப்போது தர்க்கத்தை பார்க்கலாம்.',
+    error_prefix: (type, line, exp) => `வரி ${line} இல் ${type} கண்டறியப்பட்டது: ${exp}`,
+    narrator_setup: (lang, sym) => `${lang} உலகில் ${sym} வழியாக நமது கதை தொடங்குகிறது.`,
+    narrator_climax: (type, line) => `திடீரென வரி ${line} இல் ${type} தாக்குகிறது! உடனே சரிசெய்ய வேண்டும்.`,
+    narrator_concept: (title, exp) => `முக்கிய தத்துவம் — ${title}: ${exp}`,
+    narrator_victory: 'சரியான தீர்வுடன் குறியீடு பிழையின்றி இயங்குகிறது!',
+    scene_1: '1. பணி தொடக்கம்',
+    scene_2_clean: '2. சோதனை வெற்றி',
+    scene_2_bug: (type) => `2. ${type} தாக்குதல்!`,
+    scene_3: (title) => `3. தர்க்கம்: ${title}`,
+    scene_4: '4. ஆபத்து vs பாதுகாப்பு',
+    scene_5: '5. தீர்வு மற்றும் வெற்றி',
+    scene_6: 'நிறைவு நீதி'
+  },
+  te: {
+    setup_role: 'కోడ్ శిల్పి',
+    villain_role: 'బగ్ విలన్',
+    mentor_role: 'లాజిక్ గురు',
+    hero_role: 'క్లీన్ బిల్డ్',
+    clean_summary: 'అన్ని సింటాక్స్ మరియు సేఫ్టీ పరీక్షలు పాస్ అయ్యాయి! ఇప్పుడు లాజిక్ కథ చూద్దాం.',
+    error_prefix: (type, line, exp) => `లైన్ ${line} వద్ద ${type} గుర్తించబడింది: ${exp}`,
+    narrator_setup: (lang, sym) => `${lang} ప్రపంచంలో ${sym} ద్వారా డేటా ప్రయాణం మొదలైంది.`,
+    narrator_climax: (type, line) => `హఠాత్తుగా లైన్ ${line} వద్ద ${type} దాడి చేసింది!`,
+    narrator_concept: (title, exp) => `ప్రధాన కాన్సెప్ట్ — ${title}: ${exp}`,
+    narrator_victory: 'సరైన మార్పుతో కోడ్ ఎర్రర్ లేకుండా విజయవంతంగా రన్ అవుతుంది!',
+    scene_1: '1. మిషన్ ప్రారంభం',
+    scene_2_clean: '2. టెస్ట్ విజయం',
+    scene_2_bug: (type) => `2. ${type} దాడి!`,
+    scene_3: (title) => `3. లాజిక్: ${title}`,
+    scene_4: '4. ప్రమాదం vs రక్షణ',
+    scene_5: '5. సరిదిద్దిన విజయం',
+    scene_6: 'ముగింపు సందేశం'
+  },
+  es: {
+    setup_role: 'Arquitecto',
+    villain_role: 'Anomalía',
+    mentor_role: 'Sensei Lógico',
+    hero_role: 'Código Limpio',
+    clean_summary: '¡Todas las comprobaciones sintácticas y de seguridad pasaron! Veamos cómo fluye tu lógica.',
+    error_prefix: (type, line, exp) => `Se detectó ${type} en la línea ${line}: ${exp}`,
+    narrator_setup: (lang, sym) => `En el universo de ${lang}, la misión comienza con ${sym}.`,
+    narrator_climax: (type, line) => `¡De pronto aparece ${type} en la línea ${line}! El flujo amenaza con colapsar.`,
+    narrator_concept: (title, exp) => `Concepto clave — ${title}: ${exp}`,
+    narrator_victory: '¡Con el escudo lógico aplicado, el programa ejecuta sin errores!',
+    scene_1: '1. Comienza la Misión',
+    scene_2_clean: '2. Prueba Superada',
+    scene_2_bug: (type) => `2. ¡Ataca ${type}!`,
+    scene_3: (title) => `3. Concepto: ${title}`,
+    scene_4: '4. Riesgo vs. Escudo',
+    scene_5: '5. Solución y Victoria',
+    scene_6: 'Final: Moraleja del Código'
+  },
+  fr: {
+    setup_role: 'Architecte',
+    villain_role: 'Anomalie',
+    mentor_role: 'Maître Logique',
+    hero_role: 'Build Parfait',
+    clean_summary: 'Toutes les vérifications syntaxiques ont réussi ! Découvrons la logique en bande dessinée.',
+    error_prefix: (type, line, exp) => `${type} détecté à la ligne ${line} : ${exp}`,
+    narrator_setup: (lang, sym) => `Dans l'arène ${lang}, tout commence avec ${sym}.`,
+    narrator_climax: (type, line) => `Soudain, ${type} frappe à la ligne ${line} ! Le programme risque de s'effondrer.`,
+    narrator_concept: (title, exp) => `Concept clé — ${title} : ${exp}`,
+    narrator_victory: 'Grâce au correctif, la logique retrouve toute sa puissance !',
+    scene_1: '1. Début de Mission',
+    scene_2_clean: '2. Test Réussi',
+    scene_2_bug: (type) => `2. ${type} Frappe !`,
+    scene_3: (title) => `3. Concept : ${title}`,
+    scene_4: '4. Piège vs. Garde',
+    scene_5: '5. Correctif & Victoire',
+    scene_6: 'Conclusion du Code'
+  },
+  de: {
+    setup_role: 'Code-Architekt',
+    villain_role: 'Bug-Anomalie',
+    mentor_role: 'Logik-Meister',
+    hero_role: 'Sauberer Build',
+    clean_summary: 'Alle Syntax- und Sicherheitsprüfungen bestanden! Hier ist die Logik-Story.',
+    error_prefix: (type, line, exp) => `${type} in Zeile ${line} erkannt: ${exp}`,
+    narrator_setup: (lang, sym) => `In der Welt von ${lang} startet die Szene mit ${sym}.`,
+    narrator_climax: (type, line) => `Plötzlich schlägt ${type} in Zeile ${line} zu! Ohne Fix stürzt die Ausführung ab.`,
+    narrator_concept: (title, exp) => `Kernkonzept — ${title}: ${exp}`,
+    narrator_victory: 'Mit dem Fix läuft die Logik sauber und fehlerfrei!',
+    scene_1: '1. Missionsstart',
+    scene_2_clean: '2. Stresstest Bestanden',
+    scene_2_bug: (type) => `2. ${type} Schlägt Zu!`,
+    scene_3: (title) => `3. Konzept: ${title}`,
+    scene_4: '4. Gefahr vs. Schutz',
+    scene_5: '5. Sauberer Fix',
+    scene_6: 'Finale & Lehre'
+  }
+};
+
+const CONCEPTS = {
+  stack_and_lifo: {
+    kn: ['ಸ್ಟ್ಯಾಕ್ (LIFO — ಕೊನೆಯಲ್ಲಿ ಬಂದದ್ದು ಮೊದಲು ಹೊರಗೆ)', 'PUSH ಮೇಲ್ಭಾಗದಲ್ಲಿ ಸೇರಿಸುತ್ತದೆ, POP ಮೇಲಿನದನ್ನು ತೆಗೆಯುತ್ತದೆ ಮತ್ತು PEEK ತೆಗೆಯದೆ ನೋಡುತ್ತದೆ. ಖಾಲಿ ಸ್ಟ್ಯಾಕ್ ಮೇಲೆ POP ಮಾಡಿದರೆ Underflow ದೋಷ ಬರುತ್ತದೆ.', 'ಮಹಿಷ್ಮತಿ ಕೋಟೆಯ ರಕ್ಷಣೆಗೆ ಬಂಗಾರದ ಗುರಾಣಿಗಳನ್ನು ಒಂದರ ಮೇಲೊಂದು ಜೋಡಿಸಲಾಗುತ್ತಿದೆ — ಮೇಲಿರುವ ಗುರಾಣಿ ಮೊದಲು ಹೊರಬರುತ್ತದೆ!', 'POP/PEEK ಮಾಡುವ ಮೊದಲು ಯಾವಾಗಲೂ !stack.isEmpty() ಪರೀಕ್ಷಿಸಿ!'],
+    hi: ['स्टैक (LIFO — Last In, First Out)', 'स्टैक Last-In First-Out नियम पर काम करता है: PUSH से ऊपर जोड़ा जाता है, POP से सबसे ऊपर का डेटा निकलता है, और PEEK से बिना निकाले शीर्ष को देखा जाता है। खाली स्टैक पर POP अंडरफ्लो लाता है।', 'योद्धाओं की रक्षा के लिए एक के ऊपर एक सुनहरी ढालें सजाई जा रही हैं — सबसे ऊपर रखी ढाल सबसे पहले निकलेगी!', 'खाली होने से पहले !stack.isEmpty() जांचें और क्षमता से अधिक PUSH न करें!'],
+    ja: ['スタック構造 (LIFO — 後入れ先出し)', 'スタックは一番上に積む PUSH、一番上から取り出す POP、見るだけの PEEK で動きます。満杯への PUSH は Stack Overflow、空での POP は Underflow を起こします。', '黄金の盾が戦場に高く積み上げられていく — 最後に積んだ盾が最初に戦場へ出る！', 'POP/PEEK の前には必ず !stack.isEmpty() を確認しよう！'],
+    ta: ['ஸ்டாக் (LIFO — கடைசியில் வந்தது முதலில் செல்லும்)', 'PUSH மேலே சேர்க்கும், POP மேலிருப்பதை எடுக்கும், PEEK பார்க்க மட்டுமே செய்யும். காலி ஸ்டாக்கில் POP செய்தால் Underflow பிழை வரும்.', 'போர்க்களத்தில் தங்கக் கேடயங்கள் ஒன்றின் மேல் ஒன்றாக அடுக்கப்படுகின்றன — மேலே உள்ள கேடயம் முதலில் எடுக்கப்படும்!', 'POP/PEEK செய்யும் முன் !stack.isEmpty() எனச் சரிபார்க்கவும்!'],
+    te: ['స్టాక్ (LIFO — చివరిగా పెట్టింది మొదట వస్తుంది)', 'PUSH పైభాగాన చేర్చుతుంది, POP పైనుండి తీస్తుంది, PEEK చూడటానికి మాత్రమే. ఖాళీ స్టాక్‌పై POP చేస్తే Underflow ఎర్రర్ వస్తుంది.', 'మహిష్మతి కోట రక్షణకు బంగారు డాలులు ఒకదానిపై ఒకటి పేర్చబడుతున్నాయి — చివరిగా పెట్టిన డాలు మొదట బయటకు వస్తుంది!', 'POP/PEEK ముందు ఎల్లప్పుడూ !stack.isEmpty() చెక్ చేయండి!'],
+    es: ['Pila Stack (LIFO — Último en Entrar, Primero en Salir)', 'PUSH añade arriba, POP retira el elemento superior y PEEK lo inspecciona sin sacarlo. Desbordar causa Stack Overflow y sacar vacío causa Underflow.', 'Los escudos dorados se apilan uno sobre otro: ¡el último en colocarse sale primero!', 'Comprueba siempre !stack.isEmpty() antes de POP o PEEK.'],
+    fr: ['Pile Stack (LIFO — Dernier Entré, Premier Sorti)', 'PUSH ajoute au sommet, POP retire le sommet et PEEK l’observe sans le retirer. Un débordement provoque un Overflow et une pile vide un Underflow.', 'Les boucliers dorés s’empilent : le dernier posé au sommet sort toujours le premier !', 'Vérifiez toujours !stack.isEmpty() avant POP ou PEEK.'],
+    de: ['Stack-Prinzip (LIFO — Last In, First Out)', 'PUSH legt oben auf, POP nimmt das oberste Element und PEEK liest ohne Entfernen. Zu viel PUSH erzeugt Overflow, POP auf leerem Stack erzeugt Underflow.', 'Goldene Schilde werden gestapelt: Der zuletzt aufgelegte Schild verlässt den Turm zuerst!', 'Vor jedem POP oder PEEK immer !stack.isEmpty() prüfen.'],
+    en: ['The Stack — LIFO (Last In, First Out)', 'A Stack enforces Last-In, First-Out order: PUSH() places an item on top, POP() removes the topmost item, and PEEK() inspects without removing. Guard against Stack Overflow and Underflow on empty stacks.', 'Golden battle shields are stacked high on the citadel ramparts — only the topmost shield can be reached!', 'Always check !stack.isEmpty() before pop()/peek() and respect capacity limits!']
+  },
+  null_safety: {
+    kn: ['Null ಸುರಕ್ಷತೆ ಮತ್ತು ರಕ್ಷಣಾತ್ಮಕ ತಪಾಸಣೆ', 'null ಅಥವಾ None ಮೇಲೆ ಮೆಥಡ್ ಕರೆ ಮಾಡಿದರೆ ಮೆಮೊರಿಯಲ್ಲಿ ಆಬ್ಜೆಕ್ಟ್ ಇಲ್ಲದ ಕಾರಣ ಪ್ರೋಗ್ರಾಂ ಕ್ರ್ಯಾಶ್ ಆಗುತ್ತದೆ. ಬಳಸುವ ಮೊದಲು null ತಪಾಸಣೆ ಮಾಡಿ.', 'ಖಾಲಿ ಇರುವ ತಿಜೋರಿಯನ್ನು ತೆರೆಯಲು ದೂತನು ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದಾನೆ.', 'ಪ್ರತಿ ಬಾರಿ ಬಳಸುವ ಮೊದಲು ಸ್ಪಷ್ಟವಾದ null ಸುರಕ್ಷತಾ ಕಾವಲು ಹಾಕಿ.'],
+    hi: ['नल सेफ्टी और डिफेंसिव गार्ड', 'null या None पर मेथड कॉल करने से क्रैश होता है क्योंकि मेमोरी में कोई ऑब्जेक्ट नहीं होता। उपयोग से पहले null चेक ज़रूर लगाएं।', 'एक संदेशवाहक खाली तिजोरी को खोलने की कोशिश कर रहा है।', 'किसी भी वैल्यू को इस्तेमाल करने से पहले हमेशा null गार्ड लगाएं।'],
+    ja: ['Null安全性と防御的ガード', 'null/None/undefined に対してメソッドや属性へアクセスすると、実体が存在しないため即座にクラッシュします。利用前に必ず存在チェックを行いましょう。', '実体のない空の宝箱を開けようとしている。', 'アクセスする前に必ず null チェックの防壁を張るのが鉄則だ！'],
+    ta: ['Null பாதுகாப்பு மற்றும் தற்காப்பு சோதனை', 'null அல்லது None மதிப்பில் மெத்தடை அழைக்கும்போது நினைவகத்தில் பொருள் இல்லாததால் நிரல் செயலிழக்கும். பயன்படுத்துவதற்கு முன் null சோதனை செய்யவும்.', 'வெற்றுப் பெட்டகத்தைத் திறக்க ஒரு தூதர் முயல்கிறார்.', 'எப்போதும் null சோதனை காவலைச் சேர்த்த பிறகே மதிப்பைப் பயன்படுத்துங்கள்.'],
+    te: ['Null భద్రత మరియు డిఫెన్సివ్ గార్డ్స్', 'null లేదా None విలువపై మెథడ్ కాల్ చేస్తే ఆబ్జెక్ట్ లేక ప్రోగ్రామ్ క్రాష్ అవుతుంది. వాడే ముందు తప్పక null చెక్ వేయండి.', 'ఖాళీగా ఉన్న పెట్టెను తెరవడానికి ఒక దూత ప్రయత్నిస్తున్నాడు.', 'ప్రతి యాక్సెస్ ముందు స్పష్టమైన null చెక్ గార్డ్ ఉంచండి.'],
+    es: ['Seguridad Null y Guardas Defensivas', 'Acceder a un método o propiedad sobre null/None/undefined provoca un fallo porque no existe objeto en memoria. Verifica siempre antes de usar.', 'Un mensajero intenta abrir un cofre vacío sin revisar la cerradura.', 'Protege cada acceso con una comprobación explícita de nulidad.'],
+    fr: ['Sécurité Null et Gardes Défensives', 'Appeler une méthode sur null/None/undefined provoque un crash faute d’objet en mémoire. Vérifiez toujours l’existence avant d’accéder.', 'Un messager tente d’ouvrir un coffre vide sans vérification.', 'Placez une garde explicite avant chaque accès critique.'],
+    de: ['Null-Sicherheit & Defensive Guards', 'Der Zugriff auf null/None/undefined führt zum Absturz, da kein Objekt existiert. Vor jedem Zugriff explizit auf null prüfen.', 'Ein Bote versucht einen leeren Tresor ohne Prüfung zu öffnen.', 'Jeden kritischen Zugriff vorab mit einer Null-Prüfung absichern.'],
+    en: ['Null Safety & Defensive Guards', 'Accessing a method or property on null/None/undefined crashes the program because no object exists at that memory address. Always check for null before dereferencing.', 'A messenger tries to open a sealed vault that holds nothing inside.', 'Guard every doorway with an explicit null check before stepping inside.']
+  },
+  bounds_and_loops: {
+    kn: ['ಅರೇ ಗಡಿಗಳು ಮತ್ತು Off-by-One ಲೂಪ್ ನಿಯಮ', 'ಅರೇಗಳು 0 ಯಿಂದ ಪ್ರಾರಂಭವಾಗುವುದರಿಂದ ಕೊನೆಯ ಮಾನ್ಯ ಇಂಡೆಕ್ಸ್ length - 1 ಆಗಿರುತ್ತದೆ. <= length ಬಳಸಿದರೆ ಗಡಿ ದಾಟಿ ಕ್ರ್ಯಾಶ್ ಆಗುತ್ತದೆ.', 'ಓಟಗಾರನು ಸೇತುವೆಯ ಕೊನೆಯ ಹಲಗೆಯನ್ನು ದಾಟಿ ಮುಂದೆ ಕಾಲಿಡುತ್ತಿದ್ದಾನೆ!', 'ಲೂಪ್ ಗಡಿಯೊಳಗೆ ಇರಲು ಯಾವಾಗಲೂ < length ಬಳಸಿ.'],
+    hi: ['ऐरे बाउंड्स और ऑफ-बाय-वन लूप नियम', 'ऐरे और लिस्ट 0 से शुरू होते हैं, इसलिए आखिरी वैध इंडेक्स length - 1 होता है। <= length लगाने से लूप सीमा से बाहर चला जाता है।', 'धावक पुल के आखिरी तख्ते से एक कदम आगे छलांग लगा रहा है।', 'लूप में हमेशा < length का उपयोग करें ताकि इंडेक्स सीमा के अंदर रहे।'],
+    ja: ['配列境界とOff-by-Oneループ不変条件', '配列は0始まりなので有効な添字は 0 〜 length-1 です。<= length を使うと存在しない最後の1歩先へ踏み出してしまいます。', '橋の最後の板を超えて一歩先へ踏み出そうとしている！', '条件は必ず < length にして境界の内側を守り抜け！'],
+    ta: ['அணி எல்லைகள் & Off-by-One சுழற்சி விதி', 'அணிகள் 0 முதல் தொடங்குவதால் கடைசி இடம் length - 1 ஆகும். <= length பயன்படுத்துவது எல்லைக்கு வெளியே செல்லும் பிழையை உருவாக்கும்.', 'பாலத்தின் கடைசிப் பலகையைத் தாண்டி வீரர் அடியெடுத்து வைக்கிறார்!', 'சுழற்சியில் எப்போதும் < length பயன்படுத்தி எல்லைக்குள் நிற்கவும்.'],
+    te: ['అర్రే హద్దులు మరియు Off-by-One లూప్ నియమం', 'అర్రేలు 0తో మొదలవుతాయి కనుక చివరి ఇండెక్స్ length - 1. <= length వాడితే హద్దు దాటి క్రాష్ అవుతుంది.', 'వంతెన చివరి అడుగును దాటి పరుగుపందెం వీరుడు దూకుతున్నాడు!', 'లూప్ హద్దుల్లో ఉండటానికి ఎప్పుడూ < length ఉపయోగించండి.'],
+    es: ['Límites de Arreglo y Bucles Off-by-One', 'Los arreglos inician en 0, por lo que el último índice válido es length - 1. Usar <= length desborda la memoria válida.', 'El corredor pisa más allá del último tablón del puente en el índice N.', 'Usa comparación estricta (< length) para mantener cada iteración segura.'],
+    fr: ['Bornes de Tableau & Erreurs Off-by-One', 'Les tableaux commencent à l’indice 0 (dernier élément à length - 1). Utiliser <= length dépasse la limite autorisée.', 'Le coureur dépasse la dernière planche du pont à l’indice N.', 'Utilisez strictement < length pour rester dans les bornes.'],
+    de: ['Array-Grenzen & Off-by-One-Schleifen', 'Arrays beginnen bei 0, sodass der letzte gültige Index length - 1 ist. Mit <= length wird die Grenze überschritten.', 'Der Läufer tritt hinter der letzten Planke der Brücke ins Leere.', 'Streng < length prüfen, damit jede Iteration innerhalb der Grenzen bleibt.'],
+    en: ['Array Bounds & Off-by-One Loop Invariants', 'Arrays and lists are 0-indexed, so valid indices run from 0 to length - 1. Using <= length or len + 1 steps off the cliff into out-of-bounds memory.', 'The runner sprints past the final bridge plank at index N.', 'Strict inequality (< length) keeps every iteration safely inside the bridge.']
+  },
+  equality_and_assignment: {
+    kn: ['ಅಸೈನ್‌ಮೆಂಟ್ (=) ಮತ್ತು ಸಮಾನತೆ ಹೋಲಿಕೆ (== / .equals)', "ಒಂದು '=' ವೇರಿಯಬಲ್ ಮೌಲ್ಯವನ್ನು ಬದಲಾಯಿಸುತ್ತದೆ, ಆದರೆ '==' ಅಥವಾ '.equals()' ಮೌಲ್ಯಗಳನ್ನು ಹೋಲಿಸುತ್ತದೆ. Java ಸ್ಟ್ರಿಂಗ್‌ಗಳಿಗೆ .equals() ಬಳಸಿ.", 'ಕಾವಲುಗಾರನು ಪಾಸ್‌ವರ್ಡ್ ಪರೀಕ್ಷಿಸುವ ಬದಲು ಹೊಸ ಹೆಸರನ್ನು ಬರೆದುಬಿಟ್ಟ!', 'ಸುರಕ್ಷಿತ ಹೋಲಿಕೆಗಾಗಿ ==/=== ಮತ್ತು Java ಸ್ಟ್ರಿಂಗ್‌ಗೆ .equals() ಬಳಸಿ.'],
+    hi: ['असाइनमेंट (=) बनाम वैल्यू तुलना (== / .equals)', "सिंगल '=' वैल्यू बदलता है, जबकि '==' या '.equals()' तुलना करता है। Java में स्ट्रिंग्स की तुलना हमेशा .equals() से करें।", 'गार्ड पासवर्ड जांचने के बजाय उस पर नया नाम लिख देता है!', 'तुलना के लिए ==/=== और Java स्ट्रिंग के लिए .equals() का प्रयोग करें।'],
+    ja: ['代入(=)と等価比較(== / .equals)の違い', "1つの '=' は値を書き換えてしまいます。またJavaの文字列で '==' を使うと中身ではなく参照アドレスを比較してしまいます。", '合言葉を確認するはずが、門番が看板を書き換えてしまった！', '比較には == や .equals() を使い、状態破壊を防ごう！'],
+    ta: ['மதிப்பளிப்பு (=) vs சமநிலை ஒப்பீடு (== / .equals)', "ஒற்றை '=' மதிப்பை மாற்றிவிடும்; '==' அல்லது '.equals()' மட்டுமே ஒப்பிடும். Java-வில் Strings ஒப்பிட .equals() அவசியம்.", 'காவலர் கடவுச்சொல்லைச் சோதிக்காமல் புதிதாக எழுதிவிடுகிறார்!', 'மதிப்பை மாற்றாமல் ஒப்பிட == / === மற்றும் .equals() பயன்படுத்தவும்.'],
+    te: ['అసైన్‌మెంట్ (=) మరియు విలువ పోలిక (== / .equals)', "ఒక '=' వేరియబుల్ విలువను మారుస్తుంది; '==' లేదా '.equals()' పోలిక చేస్తాయి. Javaలో స్ట్రింగ్స్‌కు .equals() వాడాలి.", 'ద్వారపాలకుడు పాస్‌వర్డ్ చెక్ చేయకుండా కొత్త పేరు రాసేస్తున్నాడు!', 'సురక్షితమైన పోలికకు ==/=== మరియు Javaలో .equals() ఉపయోగించండి.'],
+    es: ['Asignación (=) vs Igualdad de Valor (== / .equals)', "Un solo '=' sobrescribe la variable, mientras que '==' o '.equals()' compara valores. En Java compara Strings con .equals().", '¡El guardián pinta una nueva insignia en lugar de comprobar la clave!', 'Usa == / === para primitivos y .equals() para objetos en Java.'],
+    fr: ['Affectation (=) vs Égalité de Valeur (== / .equals)', "Un simple '=' écrase la variable alors que '==' ou '.equals()' compare les valeurs. En Java, comparez les chaînes avec .equals().", 'Au lieu de vérifier le badge, le gardien repeint la valeur !', 'Utilisez == / === pour les primitifs et .equals() pour les objets Java.'],
+    de: ['Zuweisung (=) vs. Wertgleichheit (== / .equals)', "Ein einzelnes '=' überschreibt die Variable, während '==' oder '.equals()' Werte vergleicht. In Java Strings immer mit .equals() prüfen.", 'Statt das Passwort zu prüfen, überschreibt der Wächter es versehentlich!', 'Verwende == / === für Primitive und .equals() für Java-Strings.'],
+    en: ['Assignment (=) vs Value Equality (== / .equals)', "Single '=' overwrites a variable, whereas '==' or '.equals()' compares values. In Java, '==' on Strings compares memory addresses instead of characters.", 'Instead of checking the password badge, the gatekeeper accidentally paints a new badge!', 'Use == / === for primitives and .equals() for Java objects so comparison never mutates state.']
+  },
+  arithmetic_safety: {
+    kn: ['ಗಣಿತ ಸುರಕ್ಷತೆ ಮತ್ತು ಶೂನ್ಯ-ಭಾಜಕ ರಕ್ಷಣೆ', 'ಸೊನ್ನೆಯಿಂದ ಭಾಗಿಸುವುದು ಗಣಿತಶಾಸ್ತ್ರೀಯವಾಗಿ ಅಮಾನ್ಯವಾಗಿದ್ದು ತಕ್ಷಣ ರನ್‌ಟೈಮ್ ಕ್ರ್ಯಾಶ್ ಉಂಟುಮಾಡುತ್ತದೆ. ಭಾಗಿಸುವ ಮೊದಲು divisor != 0 ಪರೀಕ್ಷಿಸಿ.', 'ಶಕ್ತಿ ರಿಯಾಕ್ಟರ್ ಸೊನ್ನೆ ಚಾನಲ್‌ಗಳಿಗೆ ಶಕ್ತಿಯನ್ನು ಹಂಚಲು ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ.', 'ಭಾಗಿಸುವ ಮೊದಲು ಯಾವಾಗಲೂ divisor != 0 ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.'],
+    hi: ['अंकगणितीय सुरक्षा और शून्य-भाजक गार्ड', 'शून्य से भाग देना गणितीय रूप से अमान्य है और तुरंत रनटाइम क्रैश का कारण बनता है। भाग देने से पहले जांच करें कि भाजक 0 न हो।', 'ऊर्जा रिएक्टर शून्य चैनलों में शक्ति बाँटने की कोशिश कर रहा है।', 'भाग देने से पहले हमेशा divisor != 0 की जांच करें।'],
+    ja: ['ゼロ除算ガードと数値計算の安全性', '0で割る演算は定義できず、即座に例外クラッシュや異常値(Infinity/NaN)を引き起こします。除算前に必ず 0 でないか検証しましょう。', 'エネルギー炉が0個の回路へ出力を分割しようとして暴走！', 'divisor != 0 の事前チェックが炉心を守る！'],
+    ta: ['எண்கணித பாதுகாப்பு & பூஜ்ஜிய வகுத்தல் தடுப்பு', 'பூஜ்ஜியத்தால் வகுப்பது கணிதத்தில் வரையறுக்கப்படாதது மற்றும் உடனடி செயலிழப்பை ஏற்படுத்தும். வகுப்பதற்கு முன் divisor != 0 எனச் சரிபார்க்கவும்.', 'ஆற்றல் உலை பூஜ்ஜிய வழிகளில் மின்சாரத்தைப் பிரிக்க முயல்கிறது.', 'வகுப்பதற்கு முன் divisor != 0 என்பதை உறுதிசெய்யுங்கள்.'],
+    te: ['అంకగణిత భద్రత & జీరో-డివిజన్ గార్డ్', 'సున్నాతో భాగించడం గణితపరంగా చెల్లదు మరియు వెంటనే రన్‌టైమ్ క్రాష్ కలిగిస్తుంది. భాగించే ముందు divisor != 0 చెక్ చేయండి.', 'ఎనర్జీ రియాక్టర్ సున్నా ఛానెళ్లలో శక్తిని విభజించడానికి ప్రయత్నిస్తోంది.', 'భాగించే ముందు ఎప్పుడూ divisor != 0 అని ధృవీకరించండి.'],
+    es: ['Seguridad Aritmética y Guarda ante Cero', 'Dividir entre cero es matemáticamente indefinido y provoca fallos inmediatos o valores Infinity/NaN. Valida el divisor antes de calcular.', 'El reactor intenta dividir la energía entre cero canales activos.', 'Comprueba divisor != 0 antes de dividir para mantener el núcleo estable.'],
+    fr: ['Sécurité Arithmétique & Division par Zéro', 'La division par zéro est indéfinie et déclenche un crash ou des valeurs Infinity/NaN. Validez le diviseur au préalable.', 'Le réacteur tente de répartir sa puissance sur zéro canal !', 'Vérifiez divisor != 0 avant de diviser.'],
+    de: ['Arithmetische Sicherheit & Division durch Null', 'Division durch Null ist undefiniert und führt zu Abstürzen oder Infinity/NaN. Vor jeder Division den Divisor gegen 0 prüfen.', 'Der Reaktor versucht, Energie auf null Kanäle aufzuteilen!', 'Vor jeder Division divisor != 0 prüfen.'],
+    en: ['Arithmetic Safety & Zero-Divisor Guard', 'Dividing by zero is mathematically undefined and triggers an immediate arithmetic crash or NaN/Infinity corruption. Validate divisors before computing.', 'The energy reactor tries to split power across zero channels.', 'Check divisor != 0 before dividing so the core stays stable.']
+  },
+  syntax_structure: {
+    kn: ['ಸಿಂಟ್ಯಾಕ್ಸ್ ವ್ಯಾಕರಣ ಮತ್ತು AST ಪಾರ್ಸಿಂಗ್', 'ಕೋಡ್ ಓಡುವ ಮೊದಲು ಕಂಪೈಲರ್ ಸಿಂಟ್ಯಾಕ್ಸ್ ಟ್ರೀ (AST) ರಚಿಸುತ್ತದೆ. ಸೆಮಿಕೋಲನ್, ಕೋಲನ್ ಅಥವಾ ಬ್ರಾಕೆಟ್ ತಪ್ಪಿದರೆ ಪಾರ್ಸಿಂಗ್ ನಿಲ್ಲುತ್ತದೆ.', 'ನೀಲನಕ್ಷೆಯ ಸುರುಳಿಯ ಮುದ್ರೆಗಳು ಮುರಿದುಹೋಗಿವೆ!', 'ಪ್ರತಿ ಬ್ರಾಕೆಟ್ ಮತ್ತು ಟರ್ಮಿನೇಟರ್ ಅನ್ನು ಸರಿಯಾಗಿ ಮುಚ್ಚಿ.'],
+    hi: ['सिंटैक्स व्याकरण और पार्सिंग नियम', 'कोड चलने से पहले कंपाइलर सिंटैक्स ट्री (AST) बनाता है। अधूरे ब्रैकेट, कोलन या सेमीकोलन व्याकरण तोड़ देते हैं।', 'ब्लूप्रिंट के ब्रैकेट और सिरे खुले रह गए हैं!', 'हर ब्रैकेट, कोलन और सेमीकोलन को सही ढंग से बंद करें।'],
+    ja: ['構文木(AST)と文法ルール', '実行前にコンパイラは構文木を組み立てます。セミコロン・コロン・括弧の閉じ忘れがあると文法解析が停止します。', '設計図の封印（括弧や記号）が途中で途切れている！', 'すべての括弧と終端記号を揃えて構文木を完成させよう！'],
+    ta: ['தொடரியல் இலக்கணம் & AST பார்சிங்', 'நிரல் இயங்கும் முன் கம்பைலர் AST மரத்தை உருவாக்குகிறது. விடுபட்ட அரைப்புள்ளி, முக்காற்புள்ளி அல்லது அடைப்புக்குறிகள் இலக்கணத்தை உடைக்கும்.', 'வரைபட சுருளின் முத்திரைகள் உடைந்துள்ளன!', 'ஒவ்வொரு அடைப்புக்குறி மற்றும் முடிவுக் குறியையும் சரியாக மூடவும்.'],
+    te: ['సింటాక్స్ వ్యాకరణం & AST పార్సింగ్', 'కోడ్ రన్ అయ్యే ముందు కంపైలర్ ASTని నిర్మిస్తుంది. సెమీకోలన్, కోలన్ లేదా బ్రాకెట్లు మర్చిపోతే పార్సింగ్ ఆగిపోతుంది.', 'బ్లూప్రింట్ స్క్రోల్‌లోని సీల్స్ విరిగిపోయాయి!', 'ప్రతి బ్రాకెట్ మరియు టెర్మినేటర్‌ను సరిగ్గా మూసివేయండి.'],
+    es: ['Gramática Léxica y Árbol Sintáctico (AST)', 'Antes de ejecutar, el compilador construye un Árbol de Sintaxis Abstracta. Puntos y comas, dos puntos o llaves sin cerrar rompen el análisis.', '¡El plano maestro tiene sellos rotos y no se puede ensamblar!', 'Cierra y equilibra cada delimitador para construir un AST válido.'],
+    fr: ['Grammaire Lexicale & Arbre Syntaxique (AST)', 'Avant l’exécution, le compilateur construit l’AST. Les points-virgules, deux-points ou accolades manquants bloquent l’analyse.', 'Le parchemin du plan a des sceaux brisés : impossible d’assembler !', 'Équilibrez chaque délimiteur et terminateur.'],
+    de: ['Syntaxgrammatik & Syntaxbaum (AST)', 'Vor der Ausführung baut der Compiler einen AST. Fehlende Semikolons, Doppelpunkte oder ungeschlossene Klammern stoppen den Parser.', 'Die Bauplan-Rolle hat gebrochene Siegel — der Bau stockt!', 'Alle Klammern und Satzzeichen sauber schließen.'],
+    en: ['Lexical Grammar & Syntax Tree Parsing', 'Before code can run, the compiler/interpreter builds an Abstract Syntax Tree (AST). Missing semicolons, colons, or mismatched brackets break the grammar rules.', 'The blueprint scroll has broken seals—the builder cannot assemble the frame.', 'Balance every delimiter and terminator so the compiler parses a clean AST.']
+  },
+  type_safety: {
+    kn: ['ಸ್ಟ್ಯಾಟಿಕ್ ಟೈಪ್ ಒಪ್ಪಂದ ಮತ್ತು ಡೇಟಾ ಸುರಕ್ಷತೆ', 'ಪ್ರತಿ ವೇರಿಯಬಲ್ ಒಂದು ನಿರ್ದಿಷ್ಟ ಡೇಟಾ ಟೈಪ್ ಹೊಂದಿರುತ್ತದೆ. ಹೊಂದಿಕೆಯಾಗದ ಟೈಪ್ ನೀಡಿದರೆ ಕಂಪೈಲ್ ಸಮಯದಲ್ಲೇ ದೋಷ ಬರುತ್ತದೆ.', 'ನೀರಿನ ಸಾಕೆಟ್‌ನಲ್ಲಿ ಬೆಂಕಿಯ ಸ್ಫಟಿಕವನ್ನು ಬಲವಂತವಾಗಿ ಹಾಕಲಾಗುತ್ತಿದೆ!', 'ಸರಿಯಾದ ಟೈಪ್ ಹೊಂದಿಸಿ ಅಥವಾ ಸ್ಪಷ್ಟವಾಗಿ ಪರಿವರ್ತಿಸಿ.'],
+    hi: ['स्टैटिक टाइप कॉन्ट्रैक्ट और डेटा सुरक्षा', 'हर वेरिएबल का एक डेटा टाइप होता है। गलत टाइप की वैल्यू डालने से कंपाइल टाइम पर कॉन्ट्रैक्ट टूट जाता है।', 'गलत सॉकेट में अलग डेटा टाइप का क्रिस्टल फिट करने की कोशिश!', 'वेरिएबल के टाइप को सही डेटा से मिलाएं या सुरक्षित रूपांतरण करें।'],
+    ja: ['静的型契約とデータ互換性', '変数には型という契約があります。互換性のない型の値を代入するとコンパイル時に型エラーで拒絶されます。', '属性の違うクリスタルを無理やりソケットに差し込もうとしている！', '正しい型に合わせるか明示的な変換で契約を守ろう！'],
+    ta: ['நிலையான வகை ஒப்பந்தம் & தரவுப் பாதுகாப்பு', 'ஒவ்வொரு மாறியும் ஒரு தரவு வகையைக் கொண்டுள்ளது. பொருந்தாத வகையை இடுவது கம்பைல் நேரத்தில் பிழையைத் தரும்.', 'தண்ணீர் சாக்கெட்டில் நெருப்புப் படிகத்தைச் செருக முயற்சி!', 'சரியான வகையைப் பொருத்தவும் அல்லது பாதுகாப்பான மாற்றம் செய்யவும்.'],
+    te: ['స్టాటిక్ టైప్ కాంట్రాక్ట్ & డేటా భద్రత', 'ప్రతి వేరియబుల్‌కు ఒక నిర్ದಿష్ట డేటా టైప్ ఉంటుంది. సరిపోని టైప్ విలువ ఇస్తే కంపైల్ సమయంలో ఎర్రర్ వస్తుంది.', 'నీటి సాకెట్‌లో అగ్ని క్రిస్టల్‌ను బలవంతంగా పెడుతున్నారు!', 'వేరియబుల్ టైప్‌కు తగిన విలువ లేదా స్పష్టమైన కన్వర్షన్ వాడండి.'],
+    es: ['Contratos de Tipo Estático y Compatibilidad', 'Cada variable declara un contrato de tipo. Asignar tipos incompatibles falla en compilación antes de llegar a producción.', '¡Intentan encajar un cristal de fuego en un zócalo de agua!', 'Alinea los tipos declarados o convierte explícitamente los datos.'],
+    fr: ['Contrats de Types Statiques', 'Chaque variable porte un contrat de type strict. Affecter un type incompatible échoue dès la compilation.', 'On force un cristal de feu dans une prise d’eau !', 'Alignez les types ou utilisez une conversion explicite.'],
+    de: ['Statische Typverträge & Kompatibilität', 'Jede Variable hat einen festen Typvertrag. Inkompatible Zuweisungen scheitern bereits zur Kompilierzeit.', 'Ein Feuer-Kristall wird in eine Wasser-Fassung gezwängt!', 'Typen sauber abstimmen oder explizit parsen.'],
+    en: ['Static Type Contracts & Data Compatibility', 'Every variable carries a type contract (int, String, boolean). Assigning incompatible types violates that contract at compile time before bugs reach users.', 'A fire-type crystal is forced into a water-type socket!', 'Align variable types or convert values explicitly with safe parsing.']
+  },
+  recursion_and_flow: {
+    kn: ['ಕಂಟ್ರೋಲ್ ಫ್ಲೋ, ಬೇಸ್ ಕೇಸ್ ಮತ್ತು ಮುಕ್ತಾಯ', 'ಪ್ರತಿ ಲೂಪ್ ಮತ್ತು ರಿಕರ್ಷನ್‌ಗೆ ಸ್ಪಷ್ಟವಾದ ನಿರ್ಗಮನ ಷರತ್ತು (ಬೇಸ್ ಕೇಸ್) ಇರಬೇಕು, ಇಲ್ಲದಿದ್ದರೆ ಪ್ರೋಗ್ರಾಂ ಅನಂತವಾಗಿ ಸುತ್ತುತ್ತದೆ.', 'ಹೊರಹೋಗುವ ಬಾಗಿಲು ಇಲ್ಲದ ಅನಂತ ಕಾಲಚಕ್ರ ಆರಂಭವಾಗಿದೆ!', 'ಪ್ರತಿ ಲೂಪ್‌ಗೂ ಪ್ರಗತಿ ಹಂತ ಮತ್ತು break/ಬೇಸ್ ಕೇಸ್ ಸೇರಿಸಿ.'],
+    hi: ['कंट्रोल फ्लो, बेस केस और टर्मिनेशन', 'हर लूप और रिकर्सन के पास बाहर निकलने की एक स्पष्ट शर्त (बेस केस) होनी चाहिए, वरना प्रोग्राम अनंत चक्र में फँस जाता है।', 'बिना निकास द्वार वाला एक अनंत समय-चक्र शुरू हो गया है!', 'हमेशा प्रगति का चरण और स्पष्ट ब्रेक/बेस केस जोड़ें।'],
+    ja: ['制御フロー・基底条件と停止性', 'ループや再帰関数は必ず終了条件（ベースケース）へ近づく必要があります。終了条件がないと無限ループやスタックオーバーフローを起こします。', '出口のない無限のタイムループに閉じ込められた！', '確実な終了条件と状態更新を組み込んでループを突破しよう！'],
+    ta: ['கட்டுப்பாட்டு ஓட்டம் & முடிவு நிபந்தனை', 'சுழற்சிகளும் மறுநிகழ்வும் (recursion) நிச்சயமான வெளியேறும் நிபந்தனையைக் கொண்டிருக்க வேண்டும்; இல்லையெனில் நிரல் முடிவின்றிச் சுழலும்.', 'வெளியேறும் வாசல் இல்லாத காலச் சுழற்சி தொடங்கிவிட்டது!', 'ஒவ்வொரு சுழற்சிக்கும் தெளிவான break அல்லது அடிப்படை நிபந்தனை சேர்க்கவும்.'],
+    te: ['కంట్రోల్ ఫ్లో, బేస్ కేస్ & టెర్మినేషన్', 'ప్రతి లూప్ మరియు రికర్షన్‌కు స్పష్టమైన నిష్క్రమణ నియమం (బేస్ కేస్) ఉండాలి, లేకుంటే ప్రోగ్రామ్ అనంతంగా తిరుగుతుంది.', 'బయటకు వెళ్లే ద్వారం లేని అనంత కాలచక్రం మొదలైంది!', 'తప్పనిసరిగా ప్రోగ్రెస్ స్టెప్ మరియు break/బేస్ కేస్ జోడించండి.'],
+    es: ['Flujo de Control, Caso Base y Terminación', 'Todo bucle o recursión debe avanzar hacia una condición de salida garantizada; de lo contrario se bloquea indefinidamente.', '¡Un bucle temporal se repite sin portal de salida!', 'Añade siempre un paso de avance y una condición clara de salida.'],
+    fr: ['Flux de Contrôle, Cas de Base & Terminaison', 'Toute boucle ou récursion doit progresser vers une condition d’arrêt garantie sous peine de boucle infinie.', 'Une boucle temporelle tourne sans aucune porte de sortie !', 'Ajoutez une condition d’arrêt et une progression claire.'],
+    de: ['Kontrollfluss, Basisfall & Terminierung', 'Schleifen und Rekursion müssen sich einer garantierten Abbruchbedingung nähern, sonst drohen Endlosschleifen.', 'Eine Zeitschleife wiederholt sich ohne Ausgangsportal!', 'Klare Fortschrittsschritte und eine sichere Abbruchbedingung einbauen.'],
+    en: ['Control Flow, Base Cases & Termination', 'Loops and recursive functions must make steady progress toward a guaranteed exit condition (base case), otherwise execution spins forever or overflows the stack.', 'A time loop repeats endlessly with no exit portal!', 'Every loop or recursion needs a clear progress step and exit condition.']
+  },
+  query_safety: {
+    kn: ['SQL ಕ್ವೆರಿ ಸುರಕ್ಷತೆ ಮತ್ತು WHERE ಫಿಲ್ಟರ್', 'SQL ನಲ್ಲಿ NULL ಹೋಲಿಕೆಗೆ ಯಾವಾಗಲೂ IS NULL ಬಳಸಿ (= NULL ಅಲ್ಲ). UPDATE/DELETE ಹೇಳಿಕೆಗಳಲ್ಲಿ ಕಡ್ಡಾಯವಾಗಿ WHERE ಇರಬೇಕು.', 'WHERE ರಕ್ಷಣೆ ಇಲ್ಲದ ಕಾರಣ ಇಡೀ ಡೇಟಾಬೇಸ್ ಟೇಬಲ್ ಅಪಾಯದಲ್ಲಿದೆ!', 'IS NULL ಮತ್ತು ನಿಖರವಾದ WHERE ಷರತ್ತುಗಳಿಂದ ಡೇಟಾವನ್ನು ರಕ್ಷಿಸಿ.'],
+    hi: ['SQL क्वेरी सुरक्षा और WHERE फिल्टर', 'SQL में NULL जांचने के लिए हमेशा IS NULL का उपयोग करें (= NULL नहीं), और UPDATE/DELETE में WHERE क्लॉज़ अवश्य लगाएं।', 'बिना WHERE सुरक्षा कवच के पूरी डेटाबेस तालिका खतरे में है!', 'IS NULL और सटीक WHERE शर्तों से अपने डेटा को सुरक्षित रखें।'],
+    ja: ['SQL述語と安全なデータ操作', "SQLではNULLの比較に '= NULL' ではなく 'IS NULL' を使います。またWHERE句のないUPDATE/DELETEは全行を破壊します。", 'WHEREフィルターがないため全データへ一斉攻撃が飛んでしまう！', 'IS NULL と厳密な WHERE 条件で対象レコードだけを正確に狙おう！'],
+    ta: ['SQL வினவல் பாதுகாப்பு & WHERE வடிகட்டி', 'SQL-இல் NULL சரிபார்க்க IS NULL பயன்படுத்தவும் (= NULL அல்ல). UPDATE/DELETE கட்டளைகளில் WHERE நிபந்தனை கட்டாயம்.', 'WHERE பாதுகாப்பு இல்லாததால் முழு தரவுத்தளமும் அபாயத்தில் உள்ளது!', 'IS NULL மற்றும் துல்லியமான WHERE நிபந்தனைகளைப் பயன்படுத்தவும்.'],
+    te: ['SQL క్వెరీ భద్రత మరియు WHERE ఫిల్టర్', 'SQLలో NULL పోలికకు ఎల్లప్పుడూ IS NULL వాడండి (= NULL కాదు). UPDATE/DELETE స్టేట్‌మెంట్లకు తప్పక WHERE ఉండాలి.', 'WHERE కవచం లేక మొత్తం డేటాబేస్ పట్టిక ప్రమాదంలో పడింది!', 'IS NULL మరియు ఖచ్చితమైన WHERE నిబంధనలతో డేటాను రక్షించండి.'],
+    es: ['Predicados Relacionales y Seguridad SQL', 'SQL usa IS NULL (nunca = NULL) porque NULL es desconocido, y UPDATE/DELETE sin WHERE modifica toda la tabla.', '¡Un disparo masivo amenaza todo el archivo sin escudo WHERE!', 'Usa IS NULL / IS NOT NULL y delimita cada mutación con WHERE.'],
+    fr: ['Prédicats SQL & Sécurité des Requêtes', 'SQL exige IS NULL (jamais = NULL) et toute requête UPDATE/DELETE sans WHERE modifie chaque ligne de la table.', 'Une attaque globale frappe toute la table sans bouclier WHERE !', 'Utilisez IS NULL / IS NOT NULL et filtrez avec WHERE.'],
+    de: ['SQL-Prädikate & Sichere Abfragen', 'SQL prüft NULL mit IS NULL (nie = NULL), und UPDATE/DELETE ohne WHERE verändert jede Zeile der Tabelle.', 'Ohne WHERE-Schutzschild trifft die Änderung das gesamte Archiv!', 'Stets IS NULL und präzise WHERE-Bedingungen einsetzen.'],
+    en: ['Relational Query Predicates & SQL Safety', 'SQL uses IS NULL (never = NULL) because NULL represents unknown, and UPDATE/DELETE statements without a WHERE predicate affect every single row in the table.', 'A sweeping blast hits the entire archive because no WHERE filter shield was raised!', 'Always use IS NULL / IS NOT NULL and scope mutations with explicit WHERE predicates.']
+  },
+  modular_flow: {
+    kn: ['ಅಲ್ಗಾರಿದಮಿಕ್ ಹರಿವು ಮತ್ತು ಸ್ವಚ್ಛ ಕೋಡ್ ರಚನೆ', 'ಉತ್ತಮ ಕೋಡ್ ಇನ್‌ಪುಟ್, ಸಂಸ್ಕರಣೆ ಮತ್ತು ಔಟ್‌ಪುಟ್‌ಗಳನ್ನು ಸ್ಪಷ್ಟ ಹಂತಗಳಾಗಿ ವಿಂಗಡಿಸುತ್ತದೆ.', 'ಪ್ರತಿ ವೇರಿಯಬಲ್ ಮತ್ತು ಫಂಕ್ಷನ್ ಶಿಸ್ತಿನಿಂದ ಒಟ್ಟಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿವೆ.', 'ಸ್ಪಷ್ಟ ಹೆಸರುಗಳು ಮತ್ತು ಸುರಕ್ಷಿತ ನಿಯಮಗಳನ್ನು ಮುಂದುವರಿಸಿ.'],
+    hi: ['एल्गोरिदमिक फ्लो और साफ़ कोड संरचना', 'अच्छा कोड इनपुट, प्रोसेसिंग और आउटपुट को स्पष्ट चरणों में विभाजित करता है जिससे बग्स तुरंत पकड़ में आ जाते हैं।', 'हर वेरिएबल और फ़ंक्शन तालमेल के साथ अपना काम पूरा कर रहा है।', 'स्पष्ट नाम, छोटे फ़ंक्शन और सुरक्षित गार्ड बनाए रखें।'],
+    ja: ['アルゴリズムの流れとモジュール設計', '優れたコードは入力・状態変換・出力検証を明確なステップに分離し、バグの入り込む余地をなくします。', 'すべての変数と関数が完璧なフォーメーションで連携している。', '明確な不変条件と読みやすい構造を維持し続けよう！'],
+    ta: ['நெறிமுறை ஓட்டம் & தெளிவான அமைப்பு', 'சிறந்த குறியீடு உள்ளீடு, செயலாக்கம் மற்றும் வெளியீட்டைத் தெளிவான படிகளாகப் பிரித்து பிழைகளைத் தடுக்கிறது.', 'ஒவ்வொரு மாறியும் செயல்பாடும் ஒருங்கிணைந்த அணியாக இயங்குகின்றன.', 'தெளிவான பெயர்கள் மற்றும் பாதுகாப்பு விதிகளைத் தொடர்ந்து பேணுங்கள்.'],
+    te: ['అల్గారిథమిక్ ఫ్లో & మాడ్యులర్ నిర్మాణం', 'మంచి కోడ్ ఇన్‌పుట్, ప్రాసెసింగ్ మరియు అవుట్‌పుట్‌ను స్పష్టమైన దశలుగా విభజిస్తుంది.', 'ప్రతి వేరియబుల్ మరియు ఫంక్షన్ క్రమశిక్షణతో కలసి పనిచేస్తున్నాయి.', 'స్పష్టమైన పేర్లు మరియు సురక్షితమైన గార్డ్స్ కొనసాగించండి.'],
+    es: ['Flujo Algorítmico y Claridad Modular', 'El código limpio separa entradas, transformaciones y validación de salidas en pasos predecibles con límites claros.', 'Cada variable y función avanza al escenario en perfecta sincronía.', 'Mantén invariantes claros, guardas tempranas y nombres legibles.'],
+    fr: ['Flux Algorithmique & Clarté Modulaire', 'Un code propre sépare les entrées, transformations et vérifications en étapes prévisibles et lisibles.', 'Chaque variable et fonction avance en formation synchronisée.', 'Préservez des invariants clairs et un découpage lisible.'],
+    de: ['Algorithmischer Fluss & Modulare Klarheit', 'Sauberer Code trennt Eingaben, Verarbeitung und Prüfung in klare, nachvollziehbare Schritte.', 'Jede Variable und Funktion arbeitet in perfekter Formation zusammen.', 'Klare Invarianten und gut lesbare Struktur beibehalten.'],
+    en: ['Algorithmic Flow & Modular Clarity', 'Clean code separates inputs, state transformations, and output verification into predictable steps with clear boundaries.', 'Every variable and function steps onto the stage in synchronized formation.', 'Preserve clear invariants, early guards, and readable naming as the codebase grows.']
+  }
+};
+
+export function normalizeLang(lang) {
+  if (!lang || !String(lang).trim()) return 'en';
+  const lower = String(lang).trim().toLowerCase();
+  return UI_STRINGS[lower] ? lower : 'en';
+}
+
+export function uiText(lang, key, ...args) {
+  const code = normalizeLang(lang);
+  const entry = UI_STRINGS[code]?.[key] ?? UI_STRINGS.en[key] ?? key;
+  return typeof entry === 'function' ? entry(...args) : entry;
+}
+
+export function conceptFor(conceptKey, spokenLanguage) {
+  const lang = normalizeLang(spokenLanguage);
+  const bucket = CONCEPTS[conceptKey] || CONCEPTS.modular_flow;
+  const tuple = bucket[lang] || bucket.en;
+  return {
+    title: tuple[0],
+    explanation: tuple[1],
+    metaphorSetup: tuple[2],
+    metaphorBreakthrough: tuple[3]
+  };
+}

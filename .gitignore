@@ -24,5 +24,6 @@ SPEC.md
 tasks/
 docs/
 
-# Distribution archives
+# Distribution archives & Netlify local state
 *.zip
+.netlify/
